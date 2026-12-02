@@ -9,4 +9,4 @@
 > the editor, so keep the branch in a working state.
 <!-- LOVABLE:END -->
 
-- Keep SEO and Blog admin/public pages out of the route tree; storefront metadata remains part of the storefront, not an admin panel.
+- Keep the SEO admin panel out of the route tree; protect Blog editing under `_authenticated` and recheck admin roles in server functions.

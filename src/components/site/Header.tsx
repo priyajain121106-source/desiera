@@ -13,6 +13,7 @@ export const navLinks = [
   { label: "Kurta Sets", to: "/kurta-sets" as const },
   { label: "Co-ord Sets", to: "/co-ord-sets" as const },
   { label: "Sale", to: "/sale" as const },
+  { label: "Blog", to: "/blog" as const },
 ];
 
 export function AnnouncementBar() {
