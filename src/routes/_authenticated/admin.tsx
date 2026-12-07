@@ -2,19 +2,26 @@ import { Link, Outlet, createFileRoute, useNavigate } from "@tanstack/react-rout
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { supabase } from "@/integrations/supabase/client";
-import { isCurrentUserAdmin } from "@/lib/seo-data.functions";
+import { isCurrentUserAdmin } from "@/lib/blog.functions";
 import { Button } from "@/components/ui/button";
 import { Logo } from "@/components/site/Logo";
-import { cn } from "@/lib/utils";
 
 export const Route = createFileRoute("/_authenticated/admin")({
+  head: () => ({
+    meta: [
+      { title: "Blog Admin — Desi Era" },
+      { name: "description", content: "Manage Desi Era journal posts and categories." },
+      { property: "og:title", content: "Blog Admin — Desi Era" },
+      { property: "og:description", content: "Manage Desi Era journal posts and categories." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
+      { name: "robots", content: "noindex, nofollow" },
+    ],
+  }),
   component: AdminLayout,
 });
 
 const NAV = [
-  { to: "/admin/seo", label: "SEO dashboard" },
-  { to: "/admin/seo/settings", label: "Sitewide defaults" },
-  { to: "/admin/seo/redirects", label: "Redirects" },
   { to: "/admin/blog", label: "Blog" },
 ] as const;
 
@@ -47,9 +54,8 @@ function AdminLayout() {
       <div className="mx-auto max-w-md px-4 py-24 text-center">
         <h1 className="font-display text-3xl">Not authorized</h1>
         <p className="mt-3 text-sm text-muted-foreground">
-          You're signed in as <strong>{data?.userId.slice(0, 8)}…</strong>, but
-          this account doesn't have admin access yet. The store owner can grant
-          admin from the backend after you sign in once.
+          This Google account does not have permission to manage the journal.
+          Ask the store owner to enable editor access for your account.
         </p>
         <div className="mt-6 flex justify-center gap-2">
           <Button variant="outline" onClick={signOut}>
@@ -95,20 +101,5 @@ function AdminLayout() {
         <Outlet />
       </div>
     </div>
-  );
-}
-
-export function HealthBadge({ level }: { level: "error" | "warning" | "ok" }) {
-  return (
-    <span
-      className={cn(
-        "inline-flex items-center rounded-full px-2 py-0.5 text-[11px] font-medium uppercase tracking-wide",
-        level === "error" && "bg-destructive/10 text-destructive",
-        level === "warning" && "bg-accent/20 text-foreground",
-        level === "ok" && "bg-primary/10 text-primary",
-      )}
-    >
-      {level === "error" ? "Needs attention" : level === "warning" ? "Review" : "Good"}
-    </span>
   );
 }

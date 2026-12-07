@@ -5,19 +5,18 @@
  */
 import { createServerFn } from "@tanstack/react-start";
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
+import sanitizeHtml from "sanitize-html";
 import type { Database } from "@/integrations/supabase/types";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 
 type PublicClient = ReturnType<typeof createClient<Database>>;
 type Supabase = SupabaseClient<Database>;
 
-let publicClient: PublicClient | null = null;
-
 function getPublicSupabase(): PublicClient {
-  if (publicClient) return publicClient;
-  const url = process.env["SUPABASE_URL"]!;
-  const key = process.env["SUPABASE_PUBLISHABLE_KEY"]!;
-  publicClient = createClient<Database>(url, key, {
+  const url = process.env["SUPABASE_URL"];
+  const key = process.env["SUPABASE_PUBLISHABLE_KEY"];
+  if (!url || !key) throw new Error("Public database access is not configured");
+  return createClient<Database>(url, key, {
     auth: { storage: undefined, persistSession: false, autoRefreshToken: false },
     global: {
       // Opaque sb_ keys aren't JWTs; send apikey, not an Authorization bearer.
@@ -29,7 +28,6 @@ function getPublicSupabase(): PublicClient {
       },
     },
   });
-  return publicClient;
 }
 
 async function requireAdmin(context: { supabase: Supabase; userId: string }) {
@@ -43,6 +41,38 @@ async function requireAdmin(context: { supabase: Supabase; userId: string }) {
 
 const LIST_COLUMNS =
   "id, slug, title, excerpt, featured_image_url, featured_image_alt, author_name, published_at, reading_time_minutes, tags, category_id, blog_categories(name, slug)";
+
+const BLOG_ALLOWED_TAGS = [
+  "h1", "h2", "h3", "p", "br", "hr", "ul", "ol", "li", "strong", "b",
+  "em", "i", "s", "blockquote", "a", "img", "table", "thead", "tbody",
+  "tr", "th", "td",
+];
+
+function sanitizeBlogHtml(html: string): string {
+  return sanitizeHtml(html, {
+    allowedTags: BLOG_ALLOWED_TAGS,
+    allowedAttributes: {
+      a: ["href", "target", "rel"],
+      img: ["src", "alt", "title"],
+      th: ["colspan", "rowspan"],
+      td: ["colspan", "rowspan"],
+    },
+    allowedSchemes: ["https"],
+    allowedSchemesByTag: { img: ["https"] },
+    transformTags: {
+      a: sanitizeHtml.simpleTransform("a", { rel: "noopener noreferrer" }, true),
+    },
+  });
+}
+
+function cleanTextList(value: unknown, limit: number, maxLength: number): string[] {
+  if (!Array.isArray(value)) return [];
+  return value
+    .filter((item): item is string => typeof item === "string")
+    .map((item) => item.trim().slice(0, maxLength))
+    .filter(Boolean)
+    .slice(0, limit);
+}
 
 function sanitizeSearchTerm(term: string): string {
   // PostgREST .or() syntax breaks on commas and parentheses in user input.
@@ -78,13 +108,25 @@ export interface BlogListingResult {
   total: number;
 }
 
+function validateListingFilters(input: unknown = {}): BlogListingFilters {
+  const values = typeof input === "object" && input !== null
+    ? input as Record<string, unknown>
+    : {};
+  return {
+    category: typeof values["category"] === "string" ? values["category"].trim().slice(0, 120) : undefined,
+    q: typeof values["q"] === "string" ? values["q"].trim().slice(0, 120) : undefined,
+    limit: typeof values["limit"] === "number" ? values["limit"] : undefined,
+    offset: typeof values["offset"] === "number" ? values["offset"] : undefined,
+  };
+}
+
 /** Public: published posts with optional category/search filters and paging. */
 export const getBlogListing = createServerFn({ method: "GET" })
-  .inputValidator((input: BlogListingFilters = {}) => input)
+  .inputValidator(validateListingFilters)
   .handler(async ({ data }): Promise<BlogListingResult> => {
     const supabase = getPublicSupabase();
-    const limit = Math.min(Math.max(data.limit ?? 9, 1), 24);
-    const offset = Math.max(data.offset ?? 0, 0);
+    const limit = Math.min(Math.max(Number.isInteger(data.limit) ? data.limit ?? 9 : 9, 1), 24);
+    const offset = Math.max(Number.isInteger(data.offset) ? data.offset ?? 0 : 0, 0);
 
     let query = supabase
       .from("blog_posts")
@@ -113,8 +155,11 @@ export interface BlogPostResult {
 
 /** Public: one published post by slug plus up to 3 related posts. */
 export const getBlogPost = createServerFn({ method: "GET" })
-  .inputValidator((input: { slug: string }) => input)
+  .inputValidator((input: { slug?: unknown }) => ({
+    slug: typeof input?.slug === "string" ? input.slug.trim().slice(0, 120) : "",
+  }))
   .handler(async ({ data }): Promise<BlogPostResult> => {
+    if (!data.slug) return { post: null, related: [] };
     const supabase = getPublicSupabase();
     const { data: post, error } = await supabase
       .from("blog_posts")
@@ -125,7 +170,7 @@ export const getBlogPost = createServerFn({ method: "GET" })
     if (error) throw new Error(error.message);
     if (!post) return { post: null, related: [] };
 
-    const typed = post as BlogPostResult["post"];
+    const typed = post as NonNullable<BlogPostResult["post"]>;
     let related: BlogListingPost[] = [];
     if (typed?.category_id) {
       const { data: relatedRows } = await supabase
@@ -138,7 +183,7 @@ export const getBlogPost = createServerFn({ method: "GET" })
         .limit(3);
       related = (relatedRows ?? []) as BlogListingPost[];
     }
-    return { post: typed, related };
+    return { post: { ...typed, content: sanitizeBlogHtml(typed.content) }, related };
   });
 
 /* ------------------------------ Admin reads ------------------------------- */
@@ -160,19 +205,23 @@ export interface BlogDashboardData {
 export const getBlogDashboard = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
   .handler(async ({ context }): Promise<BlogDashboardData> => {
-    await requireAdmin(context as never);
-    const supabase = (context as never as { supabase: Supabase }).supabase;
+    const auth = context as unknown as { supabase: Supabase; userId: string };
+    await requireAdmin(auth);
+    const supabase = auth.supabase;
 
-    const { count: all } = await supabase.from("blog_posts").select("id", { count: "exact", head: true });
-    const { count: published } = await supabase
+    const { count: all, error: allError } = await supabase.from("blog_posts").select("id", { count: "exact", head: true });
+    if (allError) throw new Error(allError.message);
+    const { count: published, error: publishedError } = await supabase
       .from("blog_posts")
       .select("id", { count: "exact", head: true })
       .eq("status", "published");
-    const { data: recent } = await supabase
+    if (publishedError) throw new Error(publishedError.message);
+    const { data: recent, error: recentError } = await supabase
       .from("blog_posts")
       .select("id, slug, title, status, updated_at, published_at, blog_categories(name)")
       .order("updated_at", { ascending: false })
-      .limit(8);
+      .limit(100);
+    if (recentError) throw new Error(recentError.message);
 
     return {
       counts: { all: all ?? 0, published: published ?? 0, drafts: (all ?? 0) - (published ?? 0) },
@@ -191,17 +240,21 @@ export const getBlogDashboard = createServerFn({ method: "GET" })
 /** Admin: one post (any status) by slug for the editor. */
 export const getAdminBlogPost = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((input: { slug: string }) => input)
+  .inputValidator((input: { slug?: unknown }) => ({
+    slug: typeof input?.slug === "string" ? input.slug.trim().slice(0, 120) : "",
+  }))
   .handler(async ({ data, context }) => {
-    await requireAdmin(context as never);
-    const supabase = (context as never as { supabase: Supabase }).supabase;
+    const auth = context as unknown as { supabase: Supabase; userId: string };
+    await requireAdmin(auth);
+    if (!data.slug) return { post: null };
+    const supabase = auth.supabase;
     const { data: post, error } = await supabase
       .from("blog_posts")
       .select("*, blog_categories(name, slug)")
       .eq("slug", data.slug)
       .maybeSingle();
     if (error) throw new Error(error.message);
-    return { post: post ?? null };
+    return { post: post ? { ...post, content: sanitizeBlogHtml(post.content) } : null };
   });
 
 /* ------------------------------ Admin writes ------------------------------ */
@@ -258,34 +311,41 @@ export const saveBlogPost = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((input: BlogPostInput) => input)
   .handler(async ({ data, context }) => {
-    await requireAdmin(context as never);
-    const supabase = (context as never as { supabase: Supabase }).supabase;
+    const auth = context as unknown as { supabase: Supabase; userId: string };
+    await requireAdmin(auth);
+    const supabase = auth.supabase;
 
-    const title = data.title.trim();
+    const title = typeof data.title === "string" ? data.title.trim().slice(0, 160) : "";
     if (!title) throw new Error("Title is required");
     const slug = sanitizeSlug(data.slug);
-    const excerpt = data.excerpt?.trim() || null;
+    const excerpt = typeof data.excerpt === "string" ? data.excerpt.trim().slice(0, 600) || null : null;
+    const rawContent = typeof data.content === "string" ? data.content : "";
+    if (rawContent.length > 250_000) throw new Error("Post content is too large");
+    const content = sanitizeBlogHtml(rawContent);
+    const status = data.status === "published" ? "published" : "draft";
+    const publishedAt = typeof data.published_at === "string" ? data.published_at.trim() : "";
+    if (publishedAt && Number.isNaN(Date.parse(publishedAt))) throw new Error("Publication date is invalid");
 
-    const words = stripHtml(data.content).split(/\s+/).filter(Boolean).length;
+    const words = stripHtml(content).split(/\s+/).filter(Boolean).length;
     const reading_time_minutes = Math.max(1, Math.round(words / 200) || 1);
 
     const insert: Database["public"]["Tables"]["blog_posts"]["Insert"] = {
       slug,
       title,
       excerpt,
-      content: data.content,
+      content,
       featured_image_url: sanitizeUrl(data.featured_image_url, "Featured image URL"),
       featured_image_alt: data.featured_image_alt?.trim() || null,
       category_id: data.category_id || null,
-      tags: data.tags.map((t) => t.trim()).filter(Boolean).slice(0, 12),
-      author_name: data.author_name?.trim() || "Desi Era",
-      published_at: data.published_at ?? null,
+      tags: cleanTextList(data.tags, 12, 60),
+      author_name: typeof data.author_name === "string" ? data.author_name.trim().slice(0, 100) || "Desi Era" : "Desi Era",
+      published_at: publishedAt || (status === "published" ? new Date().toISOString() : null),
       reading_time_minutes,
-      status: data.status,
-      meta_title: data.meta_title?.trim() || null,
-      meta_description: data.meta_description?.trim() || null,
-      focus_keyword: data.focus_keyword?.trim() || null,
-      secondary_keywords: data.secondary_keywords.map((t) => t.trim()).filter(Boolean).slice(0, 10),
+      status,
+      meta_title: typeof data.meta_title === "string" ? data.meta_title.trim().slice(0, 160) || null : null,
+      meta_description: typeof data.meta_description === "string" ? data.meta_description.trim().slice(0, 320) || null : null,
+      focus_keyword: typeof data.focus_keyword === "string" ? data.focus_keyword.trim().slice(0, 120) || null : null,
+      secondary_keywords: cleanTextList(data.secondary_keywords, 10, 120),
       canonical_url: sanitizeUrl(data.canonical_url, "Canonical URL"),
       og_title: data.og_title?.trim() || null,
       og_description: data.og_description?.trim() || null,
@@ -308,8 +368,10 @@ export const setBlogPostStatus = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((input: { id: string; status: "draft" | "published" }) => input)
   .handler(async ({ data, context }) => {
-    await requireAdmin(context as never);
-    const supabase = (context as never as { supabase: Supabase }).supabase;
+    const auth = context as unknown as { supabase: Supabase; userId: string };
+    await requireAdmin(auth);
+    const supabase = auth.supabase;
+    if (data.status !== "draft" && data.status !== "published") throw new Error("Invalid post status");
     const patch: Database["public"]["Tables"]["blog_posts"]["Update"] = { status: data.status };
     if (data.status === "published") {
       // Keep the original date when re-publishing; stamp only the first publish.
@@ -330,8 +392,9 @@ export const deleteBlogPost = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((input: { id: string }) => input)
   .handler(async ({ data, context }) => {
-    await requireAdmin(context as never);
-    const supabase = (context as never as { supabase: Supabase }).supabase;
+    const auth = context as unknown as { supabase: Supabase; userId: string };
+    await requireAdmin(auth);
+    const supabase = auth.supabase;
     const { error } = await supabase.from("blog_posts").delete().eq("id", data.id);
     if (error) throw new Error(error.message);
     return { ok: true };
@@ -352,15 +415,16 @@ export const saveBlogCategory = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((input: BlogCategoryInput) => input)
   .handler(async ({ data, context }) => {
-    await requireAdmin(context as never);
-    const supabase = (context as never as { supabase: Supabase }).supabase;
-    const name = data.name.trim();
+    const auth = context as unknown as { supabase: Supabase; userId: string };
+    await requireAdmin(auth);
+    const supabase = auth.supabase;
+    const name = typeof data.name === "string" ? data.name.trim().slice(0, 100) : "";
     if (!name) throw new Error("Category name is required");
     const insert: Database["public"]["Tables"]["blog_categories"]["Insert"] = {
       name,
       slug: data.slug ? sanitizeSlug(data.slug) : sanitizeSlug(name),
-      description: data.description?.trim() || null,
-      sort_order: data.sort_order ?? 0,
+      description: typeof data.description === "string" ? data.description.trim().slice(0, 500) || null : null,
+      sort_order: Number.isInteger(data.sort_order) ? data.sort_order ?? 0 : 0,
     };
     const { error } = data.id
       ? await supabase.from("blog_categories").update(insert).eq("id", data.id).select("id").single()
@@ -377,9 +441,23 @@ export const deleteBlogCategory = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((input: { id: string }) => input)
   .handler(async ({ data, context }) => {
-    await requireAdmin(context as never);
-    const supabase = (context as never as { supabase: Supabase }).supabase;
+    const auth = context as unknown as { supabase: Supabase; userId: string };
+    await requireAdmin(auth);
+    const supabase = auth.supabase;
     const { error } = await supabase.from("blog_categories").delete().eq("id", data.id);
     if (error) throw new Error(error.message);
     return { ok: true };
+  });
+
+/** Protected UI check; every admin data function still performs its own role check. */
+export const isCurrentUserAdmin = createServerFn({ method: "GET" })
+  .middleware([requireSupabaseAuth])
+  .handler(async ({ context }): Promise<{ admin: boolean; userId: string }> => {
+    const auth = context as unknown as { supabase: Supabase; userId: string };
+    const { data: isAdmin, error } = await auth.supabase.rpc("has_role", {
+      _user_id: auth.userId,
+      _role: "admin",
+    });
+    if (error) throw new Error(error.message);
+    return { admin: isAdmin === true, userId: auth.userId };
   });

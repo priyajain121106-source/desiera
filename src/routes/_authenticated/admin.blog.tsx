@@ -33,6 +33,17 @@ import {
 } from "@/components/ui/alert-dialog";
 
 export const Route = createFileRoute("/_authenticated/admin/blog")({
+  head: () => ({
+    meta: [
+      { title: "Blog Manager — Desi Era" },
+      { name: "description", content: "Manage Desi Era journal posts and categories." },
+      { property: "og:title", content: "Blog Manager — Desi Era" },
+      { property: "og:description", content: "Manage Desi Era journal posts and categories." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
+      { name: "robots", content: "noindex, nofollow" },
+    ],
+  }),
   component: BlogDashboard,
 });
 
@@ -55,6 +66,7 @@ function StatusBadge({ status }: { status: PostRow["status"] }) {
 function BlogDashboard() {
   const queryClient = useQueryClient();
   const [newCategory, setNewCategory] = useState("");
+  const [editingCategory, setEditingCategory] = useState<{ id: string; name: string } | null>(null);
   const [deletePost, setDeletePost] = useState<PostRow | null>(null);
   const [deleteCategory, setDeleteCategory] = useState<{ id: string; name: string } | null>(null);
 
@@ -101,6 +113,7 @@ function BlogDashboard() {
     onSuccess: () => {
       toast.success("Category added");
       setNewCategory("");
+      setEditingCategory(null);
       void queryClient.invalidateQueries({ queryKey: ["blog-categories"] });
     },
     onError: (error: Error) => toast.error(error.message || "Saving failed"),
@@ -166,7 +179,7 @@ function BlogDashboard() {
                 </TableCell>
               </TableRow>
             ) : (
-              data!.recent.map((post) => (
+              (data?.recent ?? []).map((post) => (
                 <TableRow key={post.id}>
                   <TableCell className="font-medium">
                     {post.title}
@@ -217,17 +230,47 @@ function BlogDashboard() {
         <p className="mt-1 text-xs text-muted-foreground">
           Deleting a category keeps its posts — they just lose the category.
         </p>
-        <ul className="mt-4 divide-y">
+          <ul className="mt-4 divide-y">
           {(categories ?? []).map((cat) => (
-            <li key={cat.id} className="flex items-center justify-between gap-4 py-2">
-              <div>
-                <p className="text-sm font-medium">{cat.name}</p>
-                <p className="text-[11px] text-muted-foreground">/blog?category={cat.slug}</p>
-              </div>
-              <Button variant="outline" size="sm" onClick={() => setDeleteCategory({ id: cat.id, name: cat.name })}>
-                Delete
-              </Button>
-            </li>
+              <li key={cat.id} className="flex flex-wrap items-center justify-between gap-3 py-2">
+                {editingCategory?.id === cat.id ? (
+                  <form
+                    className="flex min-w-0 flex-1 items-center gap-2"
+                    onSubmit={(event) => {
+                      event.preventDefault();
+                      if (editingCategory.name.trim()) saveCategoryMutation.mutate(editingCategory.name.trim());
+                    }}
+                  >
+                    <Input
+                      value={editingCategory.name}
+                      onChange={(event) => setEditingCategory({ ...editingCategory, name: event.target.value })}
+                      aria-label={`Rename ${cat.name}`}
+                      className="max-w-xs"
+                    />
+                    <Button type="submit" size="sm" disabled={saveCategoryMutation.isPending || !editingCategory.name.trim()}>
+                      Save
+                    </Button>
+                    <Button type="button" size="sm" variant="outline" onClick={() => setEditingCategory(null)}>
+                      Cancel
+                    </Button>
+                  </form>
+                ) : (
+                  <div className="min-w-0">
+                    <p className="text-sm font-medium">{cat.name}</p>
+                    <p className="text-[11px] text-muted-foreground">/blog?category={cat.slug}</p>
+                  </div>
+                )}
+                <div className="flex shrink-0 gap-2">
+                  {editingCategory?.id !== cat.id ? (
+                    <Button variant="outline" size="sm" onClick={() => setEditingCategory({ id: cat.id, name: cat.name })}>
+                      Rename
+                    </Button>
+                  ) : null}
+                  <Button variant="outline" size="sm" onClick={() => setDeleteCategory({ id: cat.id, name: cat.name })}>
+                    Delete
+                  </Button>
+                </div>
+              </li>
           ))}
           {(categories ?? []).length === 0 ? (
             <li className="py-2 text-sm text-muted-foreground">No categories yet.</li>
