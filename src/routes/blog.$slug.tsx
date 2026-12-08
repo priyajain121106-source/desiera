@@ -31,7 +31,8 @@ export const Route = createFileRoute("/blog/$slug")({
     }
     const title = post.meta_title?.trim() || `${post.title} — Desi Era`;
     const description = post.meta_description?.trim() || post.excerpt?.trim() || title;
-    const image = post.og_image_url?.trim() || post.featured_image_url?.trim();
+    const candidateImage = post.og_image_url?.trim() || post.featured_image_url?.trim();
+    const image = candidateImage?.startsWith("https://") ? candidateImage : null;
     const canonical = post.canonical_url?.trim() || `https://desiera.shop/blog/${post.slug}`;
     const jsonLd: Record<string, unknown> = {
       "@context": "https://schema.org",

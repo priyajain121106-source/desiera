@@ -3,7 +3,6 @@ import { Link, createFileRoute, useRouter } from "@tanstack/react-router";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { toast } from "sonner";
-import { supabase } from "@/integrations/supabase/client";
 import { getAdminBlogPost, saveBlogPost } from "@/lib/blog.functions";
 import { fetchBlogCategories } from "@/lib/blog-client";
 import { RichTextEditor } from "@/components/admin/RichTextEditor";
@@ -23,6 +22,17 @@ import {
 export const Route = createFileRoute("/_authenticated/admin/blog_/edit")({
   validateSearch: (search: Record<string, unknown>) => ({
     slug: typeof search["slug"] === "string" ? search["slug"] : undefined,
+  }),
+  head: () => ({
+    meta: [
+      { title: "Edit Blog Post — Desi Era" },
+      { name: "description", content: "Write and publish a Desi Era journal post." },
+      { property: "og:title", content: "Edit Blog Post — Desi Era" },
+      { property: "og:description", content: "Write and publish a Desi Era journal post." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
+      { name: "robots", content: "noindex, nofollow" },
+    ],
   }),
   component: BlogEditor,
 });
@@ -89,7 +99,10 @@ function BlogEditor() {
 
   const { data: existing, isLoading } = useQuery({
     queryKey: ["blog-post", editSlug],
-    queryFn: () => getAdminBlogPost({ data: { slug: editSlug! } }),
+    queryFn: () => {
+      if (!editSlug) throw new Error("Choose a post to edit");
+      return getAdminBlogPost({ data: { slug: editSlug } });
+    },
     enabled: !!editSlug,
   });
   const { data: categories } = useQuery({
@@ -185,23 +198,6 @@ function BlogEditor() {
     onError: (error: Error) => toast.error(error.message || "Saving failed"),
   });
 
-  async function uploadFeaturedImage(file: File) {
-    const ext = file.name.split(".").pop() || "jpg";
-    const path = `featured/${Date.now()}-${Math.random().toString(36).slice(2, 8)}.${ext}`;
-    const { error } = await supabase.storage.from("blog-media").upload(path, file, {
-      contentType: file.type,
-      upsert: false,
-    });
-    if (error) {
-      toast.error(`Upload failed: ${error.message}`);
-      return;
-    }
-    const { data } = supabase.storage.from("blog-media").getPublicUrl(path);
-    set("featured_image_url", data.publicUrl);
-    if (!form.featured_image_alt) set("featured_image_alt", file.name.replace(/\.[a-z0-9]+$/i, ""));
-    toast.success("Featured image uploaded");
-  }
-
   /* Pre-publish checklist */
   const checklist = useMemo(() => {
     const items: { ok: boolean; label: string }[] = [
@@ -270,22 +266,7 @@ function BlogEditor() {
                 No image
               </div>
             )}
-            <div className="flex flex-col gap-2">
-              <label className="inline-flex cursor-pointer items-center justify-center rounded-md border px-4 py-2 text-xs uppercase tracking-[0.14em] transition-colors hover:bg-muted">
-                Upload image
-                <input
-                  type="file"
-                  accept="image/*"
-                  className="hidden"
-                  onChange={(e) => {
-                    const file = e.target.files?.[0];
-                    if (file) void uploadFeaturedImage(file);
-                    e.target.value = "";
-                  }}
-                />
-              </label>
-              <p className="text-[11px] text-muted-foreground">or paste an image URL below</p>
-            </div>
+            <p className="text-[11px] text-muted-foreground">Use a public HTTPS image link.</p>
           </div>
           <LabeledField label="Image URL">
             <Input value={form.featured_image_url} onChange={(e) => set("featured_image_url", e.target.value)} placeholder="https://…" />
@@ -399,15 +380,15 @@ function BlogEditor() {
         <section>
           <h3 className="eyebrow">Google preview</h3>
           <div className="mt-2 rounded-lg border bg-white p-4">
-            <p className="text-xs text-[#4d5156]">{previewUrl}</p>
-            <p className="mt-1 text-lg leading-snug text-[#1a0dab]">{seoTitle || "Your post title"}</p>
-            <p className="mt-1 text-sm leading-snug text-[#4d5156]">{seoDescription || "Your meta description or excerpt appears here."}</p>
+            <p className="text-xs text-muted-foreground">{previewUrl}</p>
+            <p className="mt-1 text-lg leading-snug text-accent">{seoTitle || "Your post title"}</p>
+            <p className="mt-1 text-sm leading-snug text-muted-foreground">{seoDescription || "Your meta description or excerpt appears here."}</p>
           </div>
         </section>
 
         <section>
           <h3 className="eyebrow">Social card preview</h3>
-          <div className="mt-2 overflow-hidden rounded-lg border bg-white">
+          <div className="mt-2 overflow-hidden rounded-lg border bg-card">
             {ogImage ? (
               <img src={ogImage} alt="" className="aspect-[1.91/1] w-full object-cover" onError={(e) => (e.currentTarget.style.display = "none")} />
             ) : (

@@ -109,9 +109,9 @@ function BlogDashboard() {
   });
 
   const saveCategoryMutation = useMutation({
-    mutationFn: (name: string) => saveCategoryFn({ data: { name } }),
-    onSuccess: () => {
-      toast.success("Category added");
+    mutationFn: (input: { name: string; id?: string }) => saveCategoryFn({ data: input }),
+    onSuccess: (_result, input) => {
+      toast.success(input.id ? "Category updated" : "Category added");
       setNewCategory("");
       setEditingCategory(null);
       void queryClient.invalidateQueries({ queryKey: ["blog-categories"] });
@@ -238,7 +238,7 @@ function BlogDashboard() {
                     className="flex min-w-0 flex-1 items-center gap-2"
                     onSubmit={(event) => {
                       event.preventDefault();
-                      if (editingCategory.name.trim()) saveCategoryMutation.mutate(editingCategory.name.trim());
+                      if (editingCategory.name.trim()) saveCategoryMutation.mutate({ id: editingCategory.id, name: editingCategory.name.trim() });
                     }}
                   >
                     <Input
@@ -257,7 +257,13 @@ function BlogDashboard() {
                 ) : (
                   <div className="min-w-0">
                     <p className="text-sm font-medium">{cat.name}</p>
-                    <p className="text-[11px] text-muted-foreground">/blog?category={cat.slug}</p>
+                    <Link
+                      to="/blog"
+                      search={{ category: cat.slug }}
+                      className="text-[11px] text-muted-foreground underline-offset-4 hover:text-foreground hover:underline"
+                    >
+                      /blog?category={cat.slug}
+                    </Link>
                   </div>
                 )}
                 <div className="flex shrink-0 gap-2">
@@ -280,7 +286,7 @@ function BlogDashboard() {
           className="mt-4 flex gap-2"
           onSubmit={(e) => {
             e.preventDefault();
-            if (newCategory.trim()) saveCategoryMutation.mutate(newCategory.trim());
+            if (newCategory.trim()) saveCategoryMutation.mutate({ name: newCategory.trim() });
           }}
         >
           <Input

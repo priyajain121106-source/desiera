@@ -1,11 +1,17 @@
-import { useState } from "react";
-import { Link, createFileRoute } from "@tanstack/react-router";
+import { useEffect, useState } from "react";
+import { Link, createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { getBlogListing, type BlogListingPost } from "@/lib/blog.functions";
 import { fetchBlogCategories, fetchBlogListing, type BlogCategory } from "@/lib/blog-client";
 import { Button } from "@/components/ui/button";
 
 export const Route = createFileRoute("/blog")({
+  validateSearch: (search: Record<string, unknown>) => {
+    const result: { category?: string; q?: string } = {};
+    if (typeof search["category"] === "string") result.category = search["category"];
+    if (typeof search["q"] === "string") result.q = search["q"];
+    return result;
+  },
   head: () => ({
     meta: [
       { title: "Blog — Desi Era | Styling, Fabrics & Everyday Indian Wear" },
@@ -63,10 +69,17 @@ function PostCard({ post }: { post: BlogListingPost }) {
 }
 
 function BlogListing() {
-  const [category, setCategory] = useState<string | null>(null);
-  const [searchInput, setSearchInput] = useState("");
-  const [q, setQ] = useState<string | null>(null);
+  const navigate = useNavigate();
+  const search = Route.useSearch();
+  const category = search.category ?? null;
+  const q = search.q ?? null;
+  const [searchInput, setSearchInput] = useState(q ?? "");
   const [offset, setOffset] = useState(0);
+
+  useEffect(() => {
+    setSearchInput(q ?? "");
+    setOffset(0);
+  }, [q, category]);
 
   const filters = { category: category ?? undefined, q: q ?? undefined, limit: PAGE_SIZE, offset };
 
@@ -93,9 +106,14 @@ function BlogListing() {
   const hasMore = posts.length < total;
 
   function applyFilters(next: { category: string | null; q: string | null }) {
-    setCategory(next.category);
-    setQ(next.q);
     setOffset(0);
+    void navigate({
+      to: "/blog",
+      search: {
+        ...(next.category ? { category: next.category } : {}),
+        ...(next.q ? { q: next.q } : {}),
+      },
+    });
   }
 
   return (
