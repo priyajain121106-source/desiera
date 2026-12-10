@@ -33,9 +33,9 @@ export function RichTextEditor({ value, onChange }: RichTextEditorProps) {
 
   useEffect(() => {
     if (editor && editor.getHTML() !== value) {
-      activeEditor.commands.setContent(value || "", { emitUpdate: false });
+      editor.commands.setContent(value || "", { emitUpdate: false });
     }
-  }, [activeEditor, value]);
+  }, [editor, value]);
 
   if (!editor) {
     return <div className="min-h-64 rounded-lg border bg-muted/30" aria-hidden="true" />;
