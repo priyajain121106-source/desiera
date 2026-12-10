@@ -15,6 +15,13 @@
       "when": 1793624500433,
       "tag": "0001_create_blog_tables",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1796883853503,
+      "tag": "0002_remove_public_blog_media_read",
+      "breakpoints": true
     }
   ]
 }
