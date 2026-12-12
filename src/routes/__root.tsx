@@ -11,6 +11,8 @@ import { useEffect, type ReactNode } from "react";
 
 import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
+import { resolveRedirect } from "@/lib/seo-data.functions";
+import { fetchRedirectTarget } from "@/lib/seo-client";
 import { StoreProvider } from "@/lib/store";
 import { AnnouncementBar, Header } from "@/components/site/Header";
 import { Footer } from "@/components/site/Footer";
@@ -18,6 +20,30 @@ import { CartDrawer } from "@/components/site/CartDrawer";
 import { Toaster } from "@/components/ui/sonner";
 
 function NotFoundComponent() {
+  const router = useRouter();
+
+  useEffect(() => {
+    const pathname = window.location.pathname;
+    if (!pathname || pathname === "/") return;
+    let active = true;
+
+    (async () => {
+      let target: string | null = null;
+      try {
+        target = (await resolveRedirect({ data: { from: pathname } })).to;
+      } catch {
+        target = await fetchRedirectTarget(pathname);
+      }
+      if (active && target && target.startsWith("/") && !target.startsWith("//")) {
+        void router.navigate({ to: target, replace: true });
+      }
+    })();
+
+    return () => {
+      active = false;
+    };
+  }, [router]);
+
   return (
     <div className="flex min-h-[60vh] items-center justify-center bg-background px-4">
       <div className="max-w-md text-center">

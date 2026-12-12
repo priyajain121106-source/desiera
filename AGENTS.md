@@ -9,5 +9,5 @@
 > the editor, so keep the branch in a working state.
 <!-- LOVABLE:END -->
 
-- Keep the SEO admin panel out of the route tree; protect Blog editing under `_authenticated` and recheck admin roles in server functions.
+- Protect SEO and Blog admin routes under `_authenticated` and recheck admin roles in server functions.
 - Keep AI blog drafting in server-only code behind an authenticated server function that independently rechecks the admin role; static GitHub Pages output cannot execute Gateway requests.

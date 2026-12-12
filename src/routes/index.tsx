@@ -9,7 +9,7 @@ import {
   products,
 } from "@/data/products";
 import { ProductCard } from "@/components/site/ProductCard";
-import { Newsletter } from "@/components/site/Footer";
+import { INSTAGRAM_URL, Newsletter } from "@/components/site/Footer";
 import bannerStyling from "@/assets/banner-styling.jpg";
 import { seoRoute } from "@/lib/seo-route";
 
@@ -242,18 +242,38 @@ function Home() {
       {/* Social gallery */}
       <section className="mx-auto max-w-7xl px-4 py-20 md:px-8">
         <div className="text-center">
-          <p className="eyebrow">@desiera</p>
+          <p className="eyebrow">
+            <a
+              href={INSTAGRAM_URL}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="transition-colors hover:text-accent"
+            >
+              @desiera.shop
+            </a>
+          </p>
           <h2 className="mt-3 text-3xl md:text-4xl">Styled by you</h2>
           <p className="mt-3 text-sm text-muted-foreground">
-            Tag @desiera to be featured in the next edit.
+            Tag{" "}
+            <a
+              href={INSTAGRAM_URL}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="underline underline-offset-4 transition-colors hover:text-foreground"
+            >
+              @desiera.shop
+            </a>{" "}
+            to be featured in the next edit.
           </p>
         </div>
         <div className="mt-10 grid grid-cols-2 gap-2 md:grid-cols-6">
           {products.slice(0, 6).map((p) => (
             <a
               key={p.id}
-              href="#"
-              aria-label={`Social post featuring ${p.name}`}
+              href={INSTAGRAM_URL}
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label={`View @desiera.shop on Instagram featuring ${p.name}`}
               className="group relative block overflow-hidden bg-secondary"
             >
               <img

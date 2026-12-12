@@ -7,6 +7,7 @@ import {
   useNavigate,
 } from "@tanstack/react-router";
 import { getSeoForPath, resolveRedirect } from "@/lib/seo-data.functions";
+import { fetchRedirectTarget } from "@/lib/seo-client";
 import { seoHead, type SeoHeadData } from "@/lib/seo-route";
 import { resolveSeo } from "@/lib/seo-resolve";
 import {
@@ -47,7 +48,10 @@ export const Route = createFileRoute("/product/$slug")({
       try {
         to = (await resolveRedirect({ data: { from: `/product/${params.slug}` } })).to;
       } catch {
-        to = null; // server unavailable (e.g. static prerender) — skip redirect lookup
+        to =
+          typeof window !== "undefined"
+            ? await fetchRedirectTarget(`/product/${params.slug}`)
+            : null;
       }
       if (to && to.startsWith("/") && !to.startsWith("//")) throw redirect({ href: to });
       throw notFound();

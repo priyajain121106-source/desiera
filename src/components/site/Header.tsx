@@ -1,7 +1,8 @@
 import { useState } from "react";
 import { Link, useNavigate } from "@tanstack/react-router";
-import { Heart, Menu, Search, ShoppingBag, User, X } from "lucide-react";
+import { Heart, Instagram, Menu, Search, ShoppingBag, User, X } from "lucide-react";
 import { Logo } from "./Logo";
+import { INSTAGRAM_URL, WHATSAPP_URL, WhatsAppIcon } from "./Footer";
 import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
 import { Input } from "@/components/ui/input";
 import { useStore } from "@/lib/store";
@@ -85,6 +86,26 @@ export function Header() {
                 >
                   About Desi Era
                 </Link>
+                <div className="mt-2 flex items-center gap-4 border-t border-border pt-4">
+                  <a
+                    href={INSTAGRAM_URL}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    aria-label="Desi Era on Instagram (@desiera.shop)"
+                    className="p-1 text-muted-foreground transition-colors hover:text-accent"
+                  >
+                    <Instagram className="size-5" strokeWidth={1.4} />
+                  </a>
+                  <a
+                    href={WHATSAPP_URL}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    aria-label="Chat with Desi Era on WhatsApp (+91 70626 23864)"
+                    className="p-1 text-muted-foreground transition-colors hover:text-accent"
+                  >
+                    <WhatsAppIcon className="size-5" />
+                  </a>
+                </div>
               </nav>
             </SheetContent>
           </Sheet>

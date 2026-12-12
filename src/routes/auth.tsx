@@ -8,10 +8,10 @@ import { Logo } from "@/components/site/Logo";
 export const Route = createFileRoute("/auth")({
   head: () => ({
     meta: [
-      { title: "Owner Sign In — Desi Era Blog" },
-      { name: "description", content: "Sign in to manage Desi Era journal posts." },
-      { property: "og:title", content: "Owner Sign In — Desi Era Blog" },
-      { property: "og:description", content: "Sign in to manage Desi Era journal posts." },
+      { title: "Owner Sign In — Desi Era Admin" },
+      { name: "description", content: "Sign in to manage Desi Era SEO settings and journal posts." },
+      { property: "og:title", content: "Owner Sign In — Desi Era Admin" },
+      { property: "og:description", content: "Sign in to manage Desi Era SEO settings and journal posts." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
       { name: "robots", content: "noindex, nofollow" },
@@ -27,7 +27,7 @@ function AuthPage() {
 
   useEffect(() => {
     supabase.auth.getUser().then(({ data }) => {
-      if (data.user) navigate({ to: "/admin/blog", replace: true });
+      if (data.user) navigate({ to: "/admin/seo", replace: true });
     });
   }, [navigate]);
 
@@ -44,7 +44,7 @@ function AuthPage() {
     }
     if (result.redirected) return; // the browser is navigating to Google
     // Tokens came back and the session is already set.
-    navigate({ to: "/admin/blog", replace: true });
+    navigate({ to: "/admin/seo", replace: true });
   }
 
   return (
@@ -55,7 +55,7 @@ function AuthPage() {
         </div>
         <h1 className="mt-8 font-display text-3xl">Owner sign in</h1>
         <p className="mt-2 text-sm text-muted-foreground">
-          Sign in with the Google account authorized to manage the Desi Era journal.
+          Sign in with the Google account authorized to manage Desi Era SEO and journal posts.
         </p>
         <Button
           className="mt-8 w-full"

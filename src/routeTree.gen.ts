@@ -38,7 +38,11 @@ import { Route as BlogSlugRouteImport } from './routes/blog_.$slug'
 import { Route as ProductSlugRouteImport } from './routes/product.$slug'
 import { Route as AuthenticatedAdminIndexRouteImport } from './routes/_authenticated/admin.index'
 import { Route as AuthenticatedAdminBlogRouteImport } from './routes/_authenticated/admin.blog'
+import { Route as AuthenticatedAdminSeoRouteImport } from './routes/_authenticated/admin.seo'
 import { Route as AuthenticatedAdminBlogEditRouteImport } from './routes/_authenticated/admin.blog_.edit'
+import { Route as AuthenticatedAdminSeoEditRouteImport } from './routes/_authenticated/admin.seo_.edit'
+import { Route as AuthenticatedAdminSeoRedirectsRouteImport } from './routes/_authenticated/admin.seo_.redirects'
+import { Route as AuthenticatedAdminSeoSettingsRouteImport } from './routes/_authenticated/admin.seo_.settings'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -184,10 +188,33 @@ const AuthenticatedAdminBlogRoute = AuthenticatedAdminBlogRouteImport.update({
   path: '/blog',
   getParentRoute: () => AuthenticatedAdminRoute,
 } as any)
+const AuthenticatedAdminSeoRoute = AuthenticatedAdminSeoRouteImport.update({
+  id: '/seo',
+  path: '/seo',
+  getParentRoute: () => AuthenticatedAdminRoute,
+} as any)
 const AuthenticatedAdminBlogEditRoute =
   AuthenticatedAdminBlogEditRouteImport.update({
     id: '/blog_/edit',
     path: '/blog/edit',
+    getParentRoute: () => AuthenticatedAdminRoute,
+  } as any)
+const AuthenticatedAdminSeoEditRoute =
+  AuthenticatedAdminSeoEditRouteImport.update({
+    id: '/seo_/edit',
+    path: '/seo/edit',
+    getParentRoute: () => AuthenticatedAdminRoute,
+  } as any)
+const AuthenticatedAdminSeoRedirectsRoute =
+  AuthenticatedAdminSeoRedirectsRouteImport.update({
+    id: '/seo_/redirects',
+    path: '/seo/redirects',
+    getParentRoute: () => AuthenticatedAdminRoute,
+  } as any)
+const AuthenticatedAdminSeoSettingsRoute =
+  AuthenticatedAdminSeoSettingsRouteImport.update({
+    id: '/seo_/settings',
+    path: '/seo/settings',
     getParentRoute: () => AuthenticatedAdminRoute,
   } as any)
 
@@ -219,8 +246,12 @@ export interface FileRoutesByFullPath {
   '/blog/$slug': typeof BlogSlugRoute
   '/product/$slug': typeof ProductSlugRoute
   '/admin/blog': typeof AuthenticatedAdminBlogRoute
+  '/admin/seo': typeof AuthenticatedAdminSeoRoute
   '/admin/': typeof AuthenticatedAdminIndexRoute
   '/admin/blog/edit': typeof AuthenticatedAdminBlogEditRoute
+  '/admin/seo/edit': typeof AuthenticatedAdminSeoEditRoute
+  '/admin/seo/redirects': typeof AuthenticatedAdminSeoRedirectsRoute
+  '/admin/seo/settings': typeof AuthenticatedAdminSeoSettingsRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -249,8 +280,12 @@ export interface FileRoutesByTo {
   '/blog/$slug': typeof BlogSlugRoute
   '/product/$slug': typeof ProductSlugRoute
   '/admin/blog': typeof AuthenticatedAdminBlogRoute
+  '/admin/seo': typeof AuthenticatedAdminSeoRoute
   '/admin': typeof AuthenticatedAdminIndexRoute
   '/admin/blog/edit': typeof AuthenticatedAdminBlogEditRoute
+  '/admin/seo/edit': typeof AuthenticatedAdminSeoEditRoute
+  '/admin/seo/redirects': typeof AuthenticatedAdminSeoRedirectsRoute
+  '/admin/seo/settings': typeof AuthenticatedAdminSeoSettingsRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -282,8 +317,12 @@ export interface FileRoutesById {
   '/blog_/$slug': typeof BlogSlugRoute
   '/product/$slug': typeof ProductSlugRoute
   '/_authenticated/admin/blog': typeof AuthenticatedAdminBlogRoute
+  '/_authenticated/admin/seo': typeof AuthenticatedAdminSeoRoute
   '/_authenticated/admin/': typeof AuthenticatedAdminIndexRoute
   '/_authenticated/admin/blog_/edit': typeof AuthenticatedAdminBlogEditRoute
+  '/_authenticated/admin/seo_/edit': typeof AuthenticatedAdminSeoEditRoute
+  '/_authenticated/admin/seo_/redirects': typeof AuthenticatedAdminSeoRedirectsRoute
+  '/_authenticated/admin/seo_/settings': typeof AuthenticatedAdminSeoSettingsRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -315,8 +354,12 @@ export interface FileRouteTypes {
     | '/blog/$slug'
     | '/product/$slug'
     | '/admin/blog'
+    | '/admin/seo'
     | '/admin/'
     | '/admin/blog/edit'
+    | '/admin/seo/edit'
+    | '/admin/seo/redirects'
+    | '/admin/seo/settings'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -345,8 +388,12 @@ export interface FileRouteTypes {
     | '/blog/$slug'
     | '/product/$slug'
     | '/admin/blog'
+    | '/admin/seo'
     | '/admin'
     | '/admin/blog/edit'
+    | '/admin/seo/edit'
+    | '/admin/seo/redirects'
+    | '/admin/seo/settings'
   id:
     | '__root__'
     | '/'
@@ -377,8 +424,12 @@ export interface FileRouteTypes {
     | '/blog_/$slug'
     | '/product/$slug'
     | '/_authenticated/admin/blog'
+    | '/_authenticated/admin/seo'
     | '/_authenticated/admin/'
     | '/_authenticated/admin/blog_/edit'
+    | '/_authenticated/admin/seo_/edit'
+    | '/_authenticated/admin/seo_/redirects'
+    | '/_authenticated/admin/seo_/settings'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -615,6 +666,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedAdminBlogRouteImport
       parentRoute: typeof AuthenticatedAdminRoute
     }
+    '/_authenticated/admin/seo': {
+      id: '/_authenticated/admin/seo'
+      path: '/seo'
+      fullPath: '/admin/seo'
+      preLoaderRoute: typeof AuthenticatedAdminSeoRouteImport
+      parentRoute: typeof AuthenticatedAdminRoute
+    }
     '/_authenticated/admin/blog_/edit': {
       id: '/_authenticated/admin/blog_/edit'
       path: '/blog/edit'
@@ -622,19 +680,48 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedAdminBlogEditRouteImport
       parentRoute: typeof AuthenticatedAdminRoute
     }
+    '/_authenticated/admin/seo_/edit': {
+      id: '/_authenticated/admin/seo_/edit'
+      path: '/seo/edit'
+      fullPath: '/admin/seo/edit'
+      preLoaderRoute: typeof AuthenticatedAdminSeoEditRouteImport
+      parentRoute: typeof AuthenticatedAdminRoute
+    }
+    '/_authenticated/admin/seo_/redirects': {
+      id: '/_authenticated/admin/seo_/redirects'
+      path: '/seo/redirects'
+      fullPath: '/admin/seo/redirects'
+      preLoaderRoute: typeof AuthenticatedAdminSeoRedirectsRouteImport
+      parentRoute: typeof AuthenticatedAdminRoute
+    }
+    '/_authenticated/admin/seo_/settings': {
+      id: '/_authenticated/admin/seo_/settings'
+      path: '/seo/settings'
+      fullPath: '/admin/seo/settings'
+      preLoaderRoute: typeof AuthenticatedAdminSeoSettingsRouteImport
+      parentRoute: typeof AuthenticatedAdminRoute
+    }
   }
 }
 
 interface AuthenticatedAdminRouteChildren {
   AuthenticatedAdminBlogRoute: typeof AuthenticatedAdminBlogRoute
+  AuthenticatedAdminSeoRoute: typeof AuthenticatedAdminSeoRoute
   AuthenticatedAdminIndexRoute: typeof AuthenticatedAdminIndexRoute
   AuthenticatedAdminBlogEditRoute: typeof AuthenticatedAdminBlogEditRoute
+  AuthenticatedAdminSeoEditRoute: typeof AuthenticatedAdminSeoEditRoute
+  AuthenticatedAdminSeoRedirectsRoute: typeof AuthenticatedAdminSeoRedirectsRoute
+  AuthenticatedAdminSeoSettingsRoute: typeof AuthenticatedAdminSeoSettingsRoute
 }
 
 const AuthenticatedAdminRouteChildren: AuthenticatedAdminRouteChildren = {
   AuthenticatedAdminBlogRoute: AuthenticatedAdminBlogRoute,
+  AuthenticatedAdminSeoRoute: AuthenticatedAdminSeoRoute,
   AuthenticatedAdminIndexRoute: AuthenticatedAdminIndexRoute,
   AuthenticatedAdminBlogEditRoute: AuthenticatedAdminBlogEditRoute,
+  AuthenticatedAdminSeoEditRoute: AuthenticatedAdminSeoEditRoute,
+  AuthenticatedAdminSeoRedirectsRoute: AuthenticatedAdminSeoRedirectsRoute,
+  AuthenticatedAdminSeoSettingsRoute: AuthenticatedAdminSeoSettingsRoute,
 }
 
 const AuthenticatedAdminRouteWithChildren =

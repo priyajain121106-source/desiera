@@ -1,8 +1,9 @@
 import { useState } from "react";
 import { createFileRoute } from "@tanstack/react-router";
-import { Clock, Mail, MessageCircle } from "lucide-react";
+import { Clock, Instagram, Mail } from "lucide-react";
 import { toast } from "sonner";
 import { Breadcrumbs } from "@/components/site/Breadcrumbs";
+import { INSTAGRAM_URL, WHATSAPP_URL, WhatsAppIcon } from "@/components/site/Footer";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -41,16 +42,30 @@ function ContactPage() {
             </p>
           </div>
           <div className="border-t border-border pt-5">
-            <MessageCircle className="size-4 text-accent" strokeWidth={1.4} />
+            <WhatsAppIcon className="size-4 text-accent" />
             <h2 className="mt-3 text-lg">WhatsApp &amp; Phone</h2>
             <p className="mt-1 text-muted-foreground">
               <a
-                href="https://wa.me/917062623864"
+                href={WHATSAPP_URL}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="transition-colors hover:text-foreground hover:underline"
               >
                 +91 70626 23864
+              </a>
+            </p>
+          </div>
+          <div className="border-t border-border pt-5">
+            <Instagram className="size-4 text-accent" strokeWidth={1.4} />
+            <h2 className="mt-3 text-lg">Instagram</h2>
+            <p className="mt-1 text-muted-foreground">
+              <a
+                href={INSTAGRAM_URL}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="transition-colors hover:text-foreground hover:underline"
+              >
+                @desiera.shop
               </a>
             </p>
           </div>

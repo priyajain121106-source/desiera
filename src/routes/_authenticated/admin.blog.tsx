@@ -194,6 +194,13 @@ function BlogDashboard() {
                   </TableCell>
                   <TableCell className="text-right">
                     <div className="flex justify-end gap-2">
+                      {post.status === "published" ? (
+                        <Button asChild variant="ghost" size="sm">
+                          <Link to="/blog/$slug" params={{ slug: post.slug }}>
+                            View
+                          </Link>
+                        </Button>
+                      ) : null}
                       <Button asChild variant="outline" size="sm">
                         <Link to="/admin/blog/edit" search={{ slug: post.slug }}>
                           Edit

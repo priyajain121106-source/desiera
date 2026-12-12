@@ -207,6 +207,7 @@ export function resolveSeo(args: {
           name: "Desi Era",
           url: siteBase,
           logo: `${siteBase}/favicon.png`,
+          sameAs: ["https://www.instagram.com/desiera.shop/"],
           email: "priyajain121106@gmail.com",
           telephone: "+91-7062623864",
           contactPoint: {

@@ -1,8 +1,29 @@
 import { Link } from "@tanstack/react-router";
-import { Instagram, Facebook, Youtube } from "lucide-react";
+import { Instagram } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Logo } from "./Logo";
+
+export const INSTAGRAM_URL = "https://www.instagram.com/desiera.shop/";
+export const WHATSAPP_URL = "https://wa.me/917062623864";
+
+export function WhatsAppIcon({ className = "size-5" }: { className?: string }) {
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth={1.4}
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+      className={className}
+    >
+      <path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z" />
+      <path d="M9.5 9.2c.2-.4.4-.4.6-.4h.5c.2 0 .4.1.5.4l.6 1.4c.1.2.1.4 0 .6l-.4.5c-.1.1-.2.3-.1.5.4.8 1.1 1.5 1.9 1.9.2.1.4 0 .5-.1l.5-.4c.2-.1.4-.1.6 0l1.4.6c.3.1.4.3.4.5v.5c0 .2 0 .4-.4.6-.5.3-1.4.4-2.5 0-1.6-.6-3.2-2.2-3.8-3.8-.4-1.1-.3-2 0-2.5z" />
+    </svg>
+  );
+}
 
 const shopLinks = [
   { label: "New Arrivals", to: "/new-arrivals" as const },
@@ -64,15 +85,26 @@ export function Footer() {
             Desi Era — contemporary Indian ethnicwear designed for everyday
             wear. Kurtis, kurtas and sets made to be styled your way.
           </p>
-          <div className="mt-6 flex gap-4">
-            <a href="#" aria-label="Desi Era on Instagram" className="text-muted-foreground transition-colors hover:text-accent">
+          <div className="mt-6 flex items-center gap-4">
+            <a
+              href={INSTAGRAM_URL}
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label="Desi Era on Instagram (@desiera.shop)"
+              title="@desiera.shop on Instagram"
+              className="text-muted-foreground transition-colors hover:text-accent"
+            >
               <Instagram className="size-5" strokeWidth={1.4} />
             </a>
-            <a href="#" aria-label="Desi Era on Facebook" className="text-muted-foreground transition-colors hover:text-accent">
-              <Facebook className="size-5" strokeWidth={1.4} />
-            </a>
-            <a href="#" aria-label="Desi Era on YouTube" className="text-muted-foreground transition-colors hover:text-accent">
-              <Youtube className="size-5" strokeWidth={1.4} />
+            <a
+              href={WHATSAPP_URL}
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label="Chat with Desi Era on WhatsApp (+91 70626 23864)"
+              title="WhatsApp +91 70626 23864"
+              className="text-muted-foreground transition-colors hover:text-accent"
+            >
+              <WhatsAppIcon className="size-5" />
             </a>
           </div>
         </div>
