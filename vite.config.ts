@@ -29,6 +29,7 @@ const staticPaths = [
   "/privacy",
   "/terms",
   "/blog",
+  "/blog/how-to-style-co-ord-sets-8-easy-outfit-ideas-desi-era",
 ];
 
 const productSlugs = [
