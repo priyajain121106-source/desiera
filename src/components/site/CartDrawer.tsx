@@ -139,7 +139,7 @@ export function CartDrawer() {
                         </div>
                         <button
                           type="button"
-                          onClick={() => toggleSaveForLater(line.productId, line.size)}
+                          onClick={() => toggleSaveForLater(line.productId, line.size, true)}
                           className="text-[0.6875rem] uppercase tracking-[0.14em] text-accent"
                         >
                           Move to bag

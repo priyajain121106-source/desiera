@@ -63,6 +63,8 @@ function Home() {
               alt="Model wearing an ivory block-print kurti with terracotta trousers"
               width={1408}
               height={1760}
+              fetchPriority="high"
+              decoding="async"
               className="h-full min-h-full w-full object-cover object-[50%_18%]"
             />
           </div>
@@ -257,6 +259,8 @@ function Home() {
               <img
                 src={p.images[0]}
                 alt=""
+                width={600}
+                height={600}
                 loading="lazy"
                 className="aspect-square w-full object-cover transition-transform duration-700 group-hover:scale-105"
               />

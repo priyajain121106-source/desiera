@@ -88,7 +88,9 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       },
       { property: "og:site_name", content: "Desi Era" },
       { property: "og:type", content: "website" },
+      { property: "og:image", content: "https://desiera.shop/og-desi-era.jpg" },
       { name: "twitter:card", content: "summary_large_image" },
+      { name: "twitter:image", content: "https://desiera.shop/og-desi-era.jpg" },
     ],
     links: [
       { rel: "stylesheet", href: appCss },

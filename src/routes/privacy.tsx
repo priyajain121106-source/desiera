@@ -45,7 +45,23 @@ function PrivacyPage() {
         </p>
       </Section>
       <Section heading="Contact">
-        <p>Add your registered business name, address and privacy contact email here.</p>
+        <p>
+          For privacy questions or data requests, contact Desi Era at{" "}
+          <a
+            href="mailto:priyajain121106@gmail.com"
+            className="text-accent underline-offset-4 hover:underline"
+          >
+            priyajain121106@gmail.com
+          </a>{" "}
+          or call/WhatsApp{" "}
+          <a
+            href="tel:+917062623864"
+            className="text-accent underline-offset-4 hover:underline"
+          >
+            +91 70626 23864
+          </a>
+          . Add your registered business entity name and postal address before launch.
+        </p>
       </Section>
     </StaticPage>
   );

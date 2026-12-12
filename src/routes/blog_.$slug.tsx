@@ -2,16 +2,23 @@ import { Link, createFileRoute, notFound } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { getBlogPost, type BlogPostResult } from "@/lib/blog.functions";
 import { fetchBlogPost } from "@/lib/blog-client";
+import { autoBlogMetaDescription, autoBlogMetaTitle } from "@/lib/blog-seo";
 
-export const Route = createFileRoute("/blog/$slug")({
+export const Route = createFileRoute("/blog_/$slug")({
   loader: async ({ params }) => {
     let result: BlogPostResult | null = null;
     try {
       result = await getBlogPost({ data: { slug: params.slug } });
     } catch {
-      // Static host: the server RPC is unavailable — the component falls back
-      // to a direct browser read while the head falls back to generic tags.
-      return { post: null, related: [], unavailable: true };
+      if (typeof window !== "undefined") {
+        try {
+          result = await fetchBlogPost(params.slug);
+        } catch {
+          return { post: null, related: [], unavailable: true };
+        }
+      } else {
+        return { post: null, related: [], unavailable: true };
+      }
     }
     if (!result.post) {
       // notFound() must escape the try/catch above — throw it out here.
@@ -29,42 +36,103 @@ export const Route = createFileRoute("/blog/$slug")({
         ],
       };
     }
-    const title = post.meta_title?.trim() || `${post.title} — Desi Era`;
-    const description = post.meta_description?.trim() || post.excerpt?.trim() || title;
+    const title = autoBlogMetaTitle({
+      metaTitle: post.meta_title,
+      title: post.title,
+      focusKeyword: post.focus_keyword,
+    });
+    const description = autoBlogMetaDescription({
+      metaDescription: post.meta_description,
+      excerpt: post.excerpt,
+      contentHtml: post.content,
+      focusKeyword: post.focus_keyword,
+      title: post.title,
+    });
     const candidateImage = post.og_image_url?.trim() || post.featured_image_url?.trim();
-    const image = candidateImage?.startsWith("https://") ? candidateImage : null;
+    const image = candidateImage?.startsWith("https://")
+      ? candidateImage
+      : "https://desiera.shop/og-desi-era.jpg";
     const canonical = post.canonical_url?.trim() || `https://desiera.shop/blog/${post.slug}`;
-    const jsonLd: Record<string, unknown> = {
+    const ogTitle = post.og_title?.trim() || title;
+    const ogDescription = post.og_description?.trim() || description;
+    const keywords = [post.focus_keyword?.trim(), ...post.tags, ...post.secondary_keywords]
+      .filter((k): k is string => Boolean(k))
+      .join(", ");
+
+    const blogPostingJsonLd: Record<string, unknown> = {
       "@context": "https://schema.org",
-      "@type": "Article",
-      headline: post.og_title?.trim() || title,
+      "@type": "BlogPosting",
+      headline: ogTitle,
       description,
+      image: [image],
       datePublished: post.published_at ?? post.created_at,
       dateModified: post.updated_at,
-      author: { "@type": "Organization", name: post.author_name },
-      publisher: { "@type": "Organization", name: "Desi Era", url: "https://desiera.shop" },
+      author: { "@type": "Organization", name: post.author_name || "Desi Era" },
+      publisher: {
+        "@type": "Organization",
+        name: "Desi Era",
+        url: "https://desiera.shop",
+        logo: {
+          "@type": "ImageObject",
+          url: "https://desiera.shop/favicon.png",
+        },
+      },
       mainEntityOfPage: { "@type": "WebPage", "@id": canonical },
+      ...(keywords ? { keywords } : {}),
+      ...(post.blog_categories?.name ? { articleSection: post.blog_categories.name } : {}),
     };
-    if (image) jsonLd["image"] = [image];
+
+    const breadcrumbItems = [
+      { "@type": "ListItem", position: 1, name: "Home", item: "https://desiera.shop/" },
+      { "@type": "ListItem", position: 2, name: "Blog", item: "https://desiera.shop/blog" },
+      ...(post.blog_categories?.name && post.blog_categories.slug
+        ? [
+            {
+              "@type": "ListItem",
+              position: 3,
+              name: post.blog_categories.name,
+              item: `https://desiera.shop/blog?category=${encodeURIComponent(post.blog_categories.slug)}`,
+            },
+            { "@type": "ListItem", position: 4, name: post.title, item: canonical },
+          ]
+        : [{ "@type": "ListItem", position: 3, name: post.title, item: canonical }]),
+    ];
+
+    const breadcrumbJsonLd = {
+      "@context": "https://schema.org",
+      "@type": "BreadcrumbList",
+      itemListElement: breadcrumbItems,
+    };
+
     return {
       meta: [
         { title },
         { name: "description", content: description },
-        { property: "og:title", content: post.og_title?.trim() || title },
-        { property: "og:description", content: description },
+        { property: "og:title", content: ogTitle },
+        { property: "og:description", content: ogDescription },
         { property: "og:type", content: "article" },
         { property: "og:url", content: canonical },
+        { property: "og:image", content: image },
         { name: "twitter:card", content: "summary_large_image" },
-        ...(image
-          ? [
-              { property: "og:image", content: image },
-              { name: "twitter:image", content: image },
-            ]
-          : []),
-        ...(post.robots_index ? [] : [{ name: "robots", content: "noindex, nofollow" }]),
+        { name: "twitter:title", content: ogTitle },
+        { name: "twitter:description", content: ogDescription },
+        { name: "twitter:image", content: image },
+        {
+          name: "robots",
+          content: post.robots_index ? "index, follow" : "noindex, nofollow",
+        },
       ],
       links: [{ rel: "canonical", href: canonical }],
-      scripts: [{ type: "application/ld+json", children: JSON.stringify(jsonLd) }],
+      scripts: [
+        {
+          type: "application/ld+json",
+          children: JSON.stringify(blogPostingJsonLd).replace(/</g, "\\u003c"),
+        },
+        {
+          type: "application/ld+json",
+          children: JSON.stringify(breadcrumbJsonLd).replace(/</g, "\\u003c"),
+        },
+      ],
     };
   },
   component: BlogPostPage,
@@ -87,14 +155,12 @@ function MissingPost() {
   );
 }
 
-
 function BlogPostPage() {
   const data = Route.useLoaderData() as
     | (BlogPostResult & { unavailable: boolean })
     | undefined;
 
-  // Fallback for the statically hosted site, where the server RPC failed in
-  // the loader: read the post directly from the browser client.
+  // Fallback for statically prerendered/hydrated states when loader didn't resolve server RPC.
   const { slug } = Route.useParams();
   const fallback = useQuery({
     queryKey: ["blog-post-fallback", slug],
@@ -113,21 +179,7 @@ function BlogPostPage() {
         </div>
       );
     }
-    return (
-      <div className="mx-auto max-w-xl px-4 py-24 text-center">
-        <p className="eyebrow">404</p>
-        <h1 className="mt-2 font-display text-3xl">This story has moved on</h1>
-        <p className="mt-3 text-sm text-muted-foreground">
-          The post you're looking for doesn't exist or is no longer published.
-        </p>
-        <Link
-          to="/blog"
-          className="mt-6 inline-flex items-center justify-center bg-primary px-6 py-3 text-xs uppercase tracking-[0.14em] text-primary-foreground transition-opacity hover:opacity-90"
-        >
-          Back to the journal
-        </Link>
-      </div>
-    );
+    return <MissingPost />;
   }
 
   const date = post.published_at
@@ -143,7 +195,11 @@ function BlogPostPage() {
         {post.blog_categories?.name ? (
           <>
             <span className="mx-2">/</span>
-            <Link to="/blog" className="hover:text-accent">
+            <Link
+              to="/blog"
+              search={post.blog_categories.slug ? { category: post.blog_categories.slug } : {}}
+              className="hover:text-accent"
+            >
               {post.blog_categories.name}
             </Link>
           </>
@@ -219,8 +275,24 @@ function BlogPostPage() {
         >
           Explore the collection
         </Link>
+        <div className="mt-5 flex flex-wrap justify-center gap-x-5 gap-y-2 text-xs text-muted-foreground">
+          <Link to="/kurtis" className="underline-offset-4 hover:text-foreground hover:underline">
+            Women's Kurtis
+          </Link>
+          <Link to="/kurtas" className="underline-offset-4 hover:text-foreground hover:underline">
+            Women's Kurtas
+          </Link>
+          <Link to="/kurta-sets" className="underline-offset-4 hover:text-foreground hover:underline">
+            Kurta Sets
+          </Link>
+          <Link to="/co-ord-sets" className="underline-offset-4 hover:text-foreground hover:underline">
+            Co-ord Sets
+          </Link>
+          <Link to="/new-arrivals" className="underline-offset-4 hover:text-foreground hover:underline">
+            New Arrivals
+          </Link>
+        </div>
       </section>
     </article>
   );
 }
-

@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { Search as SearchIcon } from "lucide-react";
 import { CollectionView } from "@/components/site/CollectionView";
@@ -24,6 +24,10 @@ function SearchPage() {
   const { q } = Route.useSearch();
   const navigate = useNavigate();
   const [value, setValue] = useState(q ?? "");
+
+  useEffect(() => {
+    setValue(q ?? "");
+  }, [q]);
 
   const term = (q ?? "").trim().toLowerCase().slice(0, 100);
   const results = term
@@ -83,7 +87,7 @@ function SearchPage() {
 
   return (
     <CollectionView
-      title={term ? `Search: “${value.trim()}”` : "Search"}
+      title={term ? `Search: “${(q ?? "").trim()}”` : "Search"}
       description={
         term
           ? `${results.length} ${results.length === 1 ? "piece" : "pieces"} matching your search.`

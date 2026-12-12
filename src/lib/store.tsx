@@ -22,9 +22,9 @@ type StoreState = {
   cartOpen: boolean;
   setCartOpen: (open: boolean) => void;
   addToCart: (productId: string, size: string, qty?: number) => void;
-  updateQty: (productId: string, size: string, qty: number) => void;
-  removeLine: (productId: string, size: string) => void;
-  toggleSaveForLater: (productId: string, size: string) => void;
+  updateQty: (productId: string, size: string, qty: number, savedForLater?: boolean) => void;
+  removeLine: (productId: string, size: string, savedForLater?: boolean) => void;
+  toggleSaveForLater: (productId: string, size: string, fromSaved?: boolean) => void;
   clearCart: () => void;
   toggleWishlist: (productId: string) => void;
   isWishlisted: (productId: string) => boolean;
@@ -84,31 +84,79 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     });
   }, []);
 
-  const updateQty = useCallback((productId: string, size: string, qty: number) => {
-    setCart((prev) =>
-      qty <= 0
-        ? prev.filter((l) => !(l.productId === productId && l.size === size))
-        : prev.map((l) =>
-            l.productId === productId && l.size === size ? { ...l, qty } : l,
-          ),
-    );
-  }, []);
+  const updateQty = useCallback(
+    (productId: string, size: string, qty: number, savedForLater = false) => {
+      setCart((prev) =>
+        qty <= 0
+          ? prev.filter(
+              (l) =>
+                !(
+                  l.productId === productId &&
+                  l.size === size &&
+                  Boolean(l.savedForLater) === savedForLater
+                ),
+            )
+          : prev.map((l) =>
+              l.productId === productId &&
+              l.size === size &&
+              Boolean(l.savedForLater) === savedForLater
+                ? { ...l, qty }
+                : l,
+            ),
+      );
+    },
+    [],
+  );
 
-  const removeLine = useCallback((productId: string, size: string) => {
-    setCart((prev) =>
-      prev.filter((l) => !(l.productId === productId && l.size === size)),
-    );
-  }, []);
+  const removeLine = useCallback(
+    (productId: string, size: string, savedForLater = false) => {
+      setCart((prev) =>
+        prev.filter(
+          (l) =>
+            !(
+              l.productId === productId &&
+              l.size === size &&
+              Boolean(l.savedForLater) === savedForLater
+            ),
+        ),
+      );
+    },
+    [],
+  );
 
-  const toggleSaveForLater = useCallback((productId: string, size: string) => {
-    setCart((prev) =>
-      prev.map((l) =>
-        l.productId === productId && l.size === size
-          ? { ...l, savedForLater: !l.savedForLater }
-          : l,
-      ),
-    );
-  }, []);
+  const toggleSaveForLater = useCallback(
+    (productId: string, size: string, fromSaved = false) => {
+      setCart((prev) => {
+        const sourceIdx = prev.findIndex(
+          (l) =>
+            l.productId === productId &&
+            l.size === size &&
+            Boolean(l.savedForLater) === fromSaved,
+        );
+        if (sourceIdx < 0) return prev;
+        const source = prev[sourceIdx];
+        if (!source) return prev;
+        const targetSaved = !fromSaved;
+        const targetIdx = prev.findIndex(
+          (l) =>
+            l.productId === productId &&
+            l.size === size &&
+            Boolean(l.savedForLater) === targetSaved,
+        );
+        if (targetIdx >= 0) {
+          return prev
+            .map((l, idx) =>
+              idx === targetIdx ? { ...l, qty: l.qty + source.qty } : l,
+            )
+            .filter((_, idx) => idx !== sourceIdx);
+        }
+        return prev.map((l, idx) =>
+          idx === sourceIdx ? { ...l, savedForLater: targetSaved } : l,
+        );
+      });
+    },
+    [],
+  );
 
   const clearCart = useCallback(() => setCart([]), []);
 

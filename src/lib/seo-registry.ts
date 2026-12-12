@@ -30,29 +30,30 @@ const STATIC_ENTRIES: SeoRegistryEntry[] = [
   {
     path: "/",
     type: "home",
-    title: "Desi Era — Everyday Indian, Effortlessly Elevated",
+    title: "Women's Kurtis, Kurta Sets & Co-ord Sets | Desi Era",
     description:
-      "Contemporary kurtis, kurtas, kurta sets and co-ord sets from Desi Era. Free shipping across India with Cash on Delivery available.",
+      "Shop stylish women's kurtis, kurta sets and co-ord sets at Desi Era. Discover everyday ethnic wear that blends Indian tradition with effortless style.",
   },
   {
     path: "/shop",
     type: "collection",
-    title: "Shop All — Desi Era",
-    description: "Browse the full Desi Era collection of kurtis, kurtas, kurta sets and co-ord sets.",
+    title: "Shop Women's Ethnic Wear Online | Desi Era",
+    description:
+      "Explore the Desi Era collection of women's kurtis, kurta sets and co-ord sets. Find versatile styles for everyday wear and special moments.",
   },
   {
     path: "/new-arrivals",
     type: "collection",
-    title: "New Arrivals — Desi Era",
+    title: "New Arrivals – Women's Kurtis & Sets | Desi Era",
     description:
-      "The newest kurtis, kurtas and sets from Desi Era. Fresh silhouettes for everyday Indian dressing.",
+      "Be the first to explore new arrivals at Desi Era. Discover the latest women's kurtis, kurta sets and co-ord sets for a fresh wardrobe update.",
   },
   {
     path: "/kurtis",
     type: "collection",
-    title: "Women's Kurtis — Desi Era",
+    title: "Women's Kurtis Online – Everyday & Stylish | Desi Era",
     description:
-      "Shop women's Kurtis at Desi Era for everyday wear. Free shipping across India, Cash on Delivery available.",
+      "Discover women's kurtis at Desi Era, from easy everyday styles to elegant looks. Shop versatile designs that make dressing simple and stylish.",
   },
   {
     path: "/kurtas",
@@ -64,16 +65,16 @@ const STATIC_ENTRIES: SeoRegistryEntry[] = [
   {
     path: "/kurta-sets",
     type: "collection",
-    title: "Women's Kurta Sets — Desi Era",
+    title: "Women's Kurta Sets Online | Shop Desi Era",
     description:
-      "Shop women's Kurta Sets at Desi Era for everyday wear. Free shipping across India, Cash on Delivery available.",
+      "Explore women's kurta sets at Desi Era. Find coordinated ethnic outfits designed for comfortable everyday wear, workdays and special occasions.",
   },
   {
     path: "/co-ord-sets",
     type: "collection",
-    title: "Women's Co-ord Sets — Desi Era",
+    title: "Women's Co-ord Sets Online | Shop Desi Era",
     description:
-      "Shop women's Co-ord Sets at Desi Era for everyday wear. Free shipping across India, Cash on Delivery available.",
+      "Shop women's co-ord sets at Desi Era. Explore easy-to-style matching outfits that bring a polished, modern touch to your everyday wardrobe.",
   },
   {
     path: "/sale",
@@ -84,16 +85,23 @@ const STATIC_ENTRIES: SeoRegistryEntry[] = [
   {
     path: "/about",
     type: "content",
-    title: "About Desi Era — Desi Era",
+    title: "About Desi Era – Everyday Indian, Effortlessly Elevated",
     description:
-      "Desi Era is a contemporary Indian ethnicwear label making kurtis, kurtas and sets designed for everyday wear.",
+      "Meet Desi Era, a women's ethnic wear brand celebrating everyday Indian style through thoughtfully chosen kurtis, kurta sets and co-ord sets.",
+  },
+  {
+    path: "/blog",
+    type: "content",
+    title: "Women's Ethnic Wear & Styling Tips | Desi Era Blog",
+    description:
+      "Explore Desi Era's blog for kurti styling ideas, ethnic fashion trends, outfit inspiration and practical tips to elevate your everyday Indian wardrobe.",
   },
   {
     path: "/contact",
     type: "content",
-    title: "Contact Us — Desi Era",
+    title: "Contact Desi Era – We're Here to Help",
     description:
-      "Questions about fit, fabric, an order or an exchange? Get in touch with the Desi Era team.",
+      "Need help with an order, product or query? Get in touch with Desi Era. We're happy to assist you with your shopping experience.",
   },
   {
     path: "/size-guide",
@@ -118,9 +126,9 @@ const STATIC_ENTRIES: SeoRegistryEntry[] = [
   {
     path: "/faq",
     type: "content",
-    title: "FAQ — Desi Era",
+    title: "FAQs – Orders, Payments & Shopping | Desi Era",
     description:
-      "Answers on sizing, fabrics, shipping, Cash on Delivery, exchanges and order tracking at Desi Era.",
+      "Find answers to common questions about shopping at Desi Era, including orders, payments, shipping, returns, refunds and exchanges.",
   },
   {
     path: "/privacy",

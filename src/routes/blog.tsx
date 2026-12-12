@@ -3,6 +3,7 @@ import { Link, createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { getBlogListing, type BlogListingPost } from "@/lib/blog.functions";
 import { fetchBlogCategories, fetchBlogListing, type BlogCategory } from "@/lib/blog-client";
+import { seoRoute } from "@/lib/seo-route";
 import { Button } from "@/components/ui/button";
 
 export const Route = createFileRoute("/blog")({
@@ -12,18 +13,7 @@ export const Route = createFileRoute("/blog")({
     if (typeof search["q"] === "string") result.q = search["q"];
     return result;
   },
-  head: () => ({
-    meta: [
-      { title: "Blog — Desi Era | Styling, Fabrics & Everyday Indian Wear" },
-      { name: "description", content: "Styling guides, fabric notes and occasion looks from Desi Era — everyday Indian wear, effortlessly elevated." },
-      { property: "og:title", content: "Blog — Desi Era" },
-      { property: "og:description", content: "Styling guides, fabric notes and occasion looks from Desi Era." },
-      { property: "og:type", content: "website" },
-      { property: "og:url", content: "https://desiera.shop/blog" },
-      { name: "twitter:card", content: "summary_large_image" },
-    ],
-    links: [{ rel: "canonical", href: "https://desiera.shop/blog" }],
-  }),
+  ...seoRoute("/blog"),
   component: BlogListing,
 });
 
@@ -231,6 +221,20 @@ function BlogListing() {
         >
           Explore the collection
         </Link>
+        <div className="mt-5 flex flex-wrap justify-center gap-x-5 gap-y-2 text-xs text-muted-foreground">
+          <Link to="/kurtis" className="underline-offset-4 hover:text-foreground hover:underline">
+            Women's Kurtis
+          </Link>
+          <Link to="/kurtas" className="underline-offset-4 hover:text-foreground hover:underline">
+            Women's Kurtas
+          </Link>
+          <Link to="/kurta-sets" className="underline-offset-4 hover:text-foreground hover:underline">
+            Kurta Sets
+          </Link>
+          <Link to="/co-ord-sets" className="underline-offset-4 hover:text-foreground hover:underline">
+            Co-ord Sets
+          </Link>
+        </div>
       </section>
     </div>
   );

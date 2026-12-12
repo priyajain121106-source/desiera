@@ -5,6 +5,7 @@ import { useServerFn } from "@tanstack/react-start";
 import { toast } from "sonner";
 import { getAdminBlogPost, saveBlogPost } from "@/lib/blog.functions";
 import { fetchBlogCategories } from "@/lib/blog-client";
+import { autoBlogMetaDescription, autoBlogMetaTitle } from "@/lib/blog-seo";
 import { RichTextEditor } from "@/components/admin/RichTextEditor";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -152,7 +153,6 @@ function BlogEditor() {
   // Auto-suggest the slug from the title until the admin edits it manually.
   useEffect(() => {
     if (!slugTouched && !editSlug) setForm((f) => ({ ...f, slug: slugify(f.title) }));
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [form.title, slugTouched, editSlug]);
 
   const set = <K extends keyof FormState>(key: K, value: FormState[K]) =>
@@ -207,20 +207,45 @@ function BlogEditor() {
       { ok: !!form.featured_image_url, label: "Featured image added" },
       { ok: form.featured_image_alt.trim().length > 0, label: "Featured image has alt text" },
       { ok: form.category_id !== "none", label: "Category chosen" },
-      { ok: form.meta_title.trim().length >= 20, label: "SEO title at least 20 characters" },
-      { ok: form.meta_description.trim().length >= 70, label: "Meta description at least 70 characters" },
+      { ok: form.meta_title.trim().length >= 20 && form.meta_title.trim().length <= 60, label: "SEO title 20–60 characters" },
+      { ok: form.meta_description.trim().length >= 70 && form.meta_description.trim().length <= 160, label: "Meta description 70–160 characters" },
       { ok: form.focus_keyword.trim().length > 0, label: "Focus keyword set" },
       { ok: form.robots_index, label: "Page allowed to be indexed" },
     ];
     return items;
   }, [form]);
 
-  const seoTitle = form.meta_title.trim() || `${form.title} — Desi Era`;
-  const seoDescription = form.meta_description.trim() || form.excerpt.trim();
+  const seoTitle = autoBlogMetaTitle({
+    metaTitle: form.meta_title,
+    title: form.title,
+    focusKeyword: form.focus_keyword,
+  });
+  const seoDescription = autoBlogMetaDescription({
+    metaDescription: form.meta_description,
+    excerpt: form.excerpt,
+    contentHtml: form.content,
+    focusKeyword: form.focus_keyword,
+    title: form.title,
+  });
   const ogTitle = form.og_title.trim() || seoTitle;
   const ogDescription = form.og_description.trim() || seoDescription;
   const ogImage = form.og_image_url.trim() || form.featured_image_url;
   const previewUrl = `https://desiera.shop/blog/${form.slug || "your-post"}`;
+
+  if (editSlug && !isLoading && !post) {
+    return (
+      <div className="mx-auto max-w-lg py-16 text-center">
+        <p className="eyebrow">404</p>
+        <h2 className="mt-2 font-display text-2xl">Post not found</h2>
+        <p className="mt-2 text-sm text-muted-foreground">
+          No journal post exists with slug "{editSlug}".
+        </p>
+        <Button asChild className="mt-6">
+          <Link to="/admin/blog">Back to dashboard</Link>
+        </Button>
+      </div>
+    );
+  }
 
   return (
     <div className="grid gap-8 lg:grid-cols-[1fr_380px]">
@@ -306,11 +331,17 @@ function BlogEditor() {
         </FieldGroup>
 
         <FieldGroup title="SEO">
-          <LabeledField label="SEO title" hint={`${form.meta_title.length} chars — aim 30–60`}>
-            <Input value={form.meta_title} onChange={(e) => set("meta_title", e.target.value)} placeholder="Falls back to the post title" />
+          <LabeledField
+            label="SEO title"
+            hint={`${form.meta_title.length} / 60 chars — aim 50–60${form.meta_title.length > 60 ? " (Too long: may be truncated in search results)" : ""}`}
+          >
+            <Input value={form.meta_title} onChange={(e) => set("meta_title", e.target.value)} placeholder="Auto-generated from title & keyword if empty" />
           </LabeledField>
-          <LabeledField label="Meta description" hint={`${form.meta_description.length} chars — aim 70–160`}>
-            <Textarea value={form.meta_description} onChange={(e) => set("meta_description", e.target.value)} rows={3} placeholder="Falls back to the excerpt" />
+          <LabeledField
+            label="Meta description"
+            hint={`${form.meta_description.length} / 160 chars — aim 140–160${form.meta_description.length > 160 ? " (Too long: may be truncated in search results)" : ""}`}
+          >
+            <Textarea value={form.meta_description} onChange={(e) => set("meta_description", e.target.value)} rows={3} placeholder="Auto-generated from excerpt, keyword & content if empty" />
           </LabeledField>
           <div className="grid gap-4 sm:grid-cols-2">
             <LabeledField label="Primary keyword">

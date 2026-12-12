@@ -32,6 +32,13 @@ const staticPaths = [
 ];
 
 const productSlugs = [
+  "aanya-slub-cotton-straight-kurti",
+  "tara-jaipuri-block-print-kurti",
+  "meera-solid-cotton-tunic-kurti",
+  "noor-embroidered-kurta-pant-set",
+  "chandni-cotton-kurta-set-mulmul-dupatta",
+  "zoya-linen-blend-relaxed-coord-set",
+  "maya-floral-printed-peplum-coord-set",
   "sahar-block-print-kurti",
   "gulab-everyday-kurti",
   "dhoop-printed-kurti",

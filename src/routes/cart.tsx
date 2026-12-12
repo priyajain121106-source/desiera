@@ -143,7 +143,7 @@ function CartPage() {
                       <div className="flex items-center gap-4">
                         <button
                           type="button"
-                          onClick={() => toggleSaveForLater(l.productId, l.size)}
+                          onClick={() => toggleSaveForLater(l.productId, l.size, true)}
                           className="text-xs uppercase tracking-[0.14em] text-accent"
                         >
                           Move to bag
@@ -151,7 +151,7 @@ function CartPage() {
                         <button
                           type="button"
                           aria-label={`Remove ${l.product.name}`}
-                          onClick={() => removeLine(l.productId, l.size)}
+                          onClick={() => removeLine(l.productId, l.size, true)}
                           className="text-muted-foreground transition-colors hover:text-destructive"
                         >
                           <Trash2 className="size-4" strokeWidth={1.4} />

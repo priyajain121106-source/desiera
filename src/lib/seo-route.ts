@@ -21,16 +21,17 @@ function headFrom(data: SeoHeadData) {
     meta.push({ name: "twitter:image", content: data.ogImageUrl });
   }
   meta.push({ name: "twitter:card", content: "summary_large_image" });
-  if (!data.index || !data.follow) {
-    meta.push({
-      name: "robots",
-      content: `${data.index ? "index" : "noindex"}, ${data.follow ? "follow" : "nofollow"}`,
-    });
-  }
+  meta.push({ name: "twitter:title", content: data.ogTitle });
+  meta.push({ name: "twitter:description", content: data.ogDescription });
+  meta.push({
+    name: "robots",
+    content: `${data.index ? "index" : "noindex"}, ${data.follow ? "follow" : "nofollow"}`,
+  });
+  const jsonLdList = data.jsonLdScripts ?? (data.jsonLd ? [data.jsonLd] : []);
   return {
     meta,
     links: [{ rel: "canonical", href: data.canonicalUrl }],
-    scripts: data.jsonLd ? [{ type: "application/ld+json", children: data.jsonLd }] : [],
+    scripts: jsonLdList.map((children) => ({ type: "application/ld+json", children })),
   };
 }
 

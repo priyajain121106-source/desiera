@@ -33,7 +33,7 @@ function AboutPage() {
         />
       </section>
 
-      <StaticPage title="Our approach">
+      <StaticPage title="Our approach" as="h2">
         <Section heading="What we make">
           <p>
             Our range is deliberately focused: <strong>kurtis, kurtas, kurta

@@ -4,17 +4,19 @@ export function StaticPage({
   eyebrow,
   title,
   intro,
+  as: Heading = "h1",
   children,
 }: {
   eyebrow?: string;
   title: string;
   intro?: string;
+  as?: "h1" | "h2";
   children?: ReactNode;
 }) {
   return (
     <div className="mx-auto max-w-3xl px-4 py-16 md:py-24">
       {eyebrow ? <p className="eyebrow">{eyebrow}</p> : null}
-      <h1 className="mt-4 text-4xl md:text-5xl">{title}</h1>
+      <Heading className="mt-4 text-4xl md:text-5xl">{title}</Heading>
       {intro ? (
         <p className="mt-5 text-base leading-relaxed text-muted-foreground">{intro}</p>
       ) : null}

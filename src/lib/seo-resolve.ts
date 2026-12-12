@@ -10,6 +10,10 @@ export interface SeoTokenContext {
   collectionName?: string | undefined;
   brand?: string | undefined;
   price?: number | undefined;
+  inStock?: boolean | undefined;
+  sku?: string | undefined;
+  color?: string | undefined;
+  categorySlug?: string | undefined;
 }
 
 export interface SeoSiteSettings {
@@ -50,8 +54,32 @@ export interface SeoHeadData {
   index: boolean;
   follow: boolean;
   jsonLd: string | null;
+  jsonLdScripts?: string[];
   /** field → which layer supplied it, for the admin "resolved view". */
   sources: Record<string, string>;
+}
+
+const BREADCRUMB_LABELS: Record<string, string> = {
+  "/shop": "Shop All",
+  "/new-arrivals": "New Arrivals",
+  "/kurtis": "Kurtis",
+  "/kurtas": "Kurtas",
+  "/kurta-sets": "Kurta Sets",
+  "/co-ord-sets": "Co-ord Sets",
+  "/sale": "Sale",
+  "/about": "About",
+  "/blog": "Blog",
+  "/contact": "Contact",
+  "/size-guide": "Size Guide",
+  "/shipping": "Shipping & Delivery",
+  "/returns": "Returns & Exchange",
+  "/faq": "FAQ",
+  "/privacy": "Privacy Policy",
+  "/terms": "Terms & Conditions",
+};
+
+function escapeJsonLd(value: unknown): string {
+  return JSON.stringify(value).replace(/</g, "\\u003c");
 }
 
 function expandTokens(text: string, tokens: SeoTokenContext): string {
@@ -141,10 +169,128 @@ export function resolveSeo(args: {
   const canonicalUrl = canonicalChain?.value ?? `https://desiera.shop${canonicalPath}`;
   if (canonicalChain) sources["canonicalUrl"] = LAYER_NAMES[canonicalChain.source];
 
-  const index = record ? record.robots_index : true;
+  const index = record ? record.robots_index : fallback.type !== "utility";
   const follow = record ? record.robots_follow : true;
-  const jsonLd = record?.json_ld ? JSON.stringify(record.json_ld) : null;
-  if (jsonLd) sources["jsonLd"] = LAYER_NAMES[0];
+  const siteBase = (site?.site_url || "https://desiera.shop").replace(/\/+$/, "");
+
+  const defaultProductJsonLd =
+    !record?.json_ld && fallback.type === "product" && tokens.productName && tokens.price != null
+      ? escapeJsonLd({
+          "@context": "https://schema.org",
+          "@type": "Product",
+          name: tokens.productName,
+          description,
+          image: ogImageUrl,
+          ...(tokens.sku ? { sku: tokens.sku } : {}),
+          ...(tokens.color ? { color: tokens.color } : {}),
+          ...(tokens.collectionName ? { category: tokens.collectionName } : {}),
+          brand: { "@type": "Brand", name: "Desi Era" },
+          offers: {
+            "@type": "Offer",
+            url: canonicalUrl,
+            priceCurrency: "INR",
+            price: tokens.price,
+            itemCondition: "https://schema.org/NewCondition",
+            availability:
+              tokens.inStock === false
+                ? "https://schema.org/OutOfStock"
+                : "https://schema.org/InStock",
+          },
+        })
+      : null;
+
+  const homeOrgJsonLd =
+    !record?.json_ld && fallback.type === "home"
+      ? escapeJsonLd({
+          "@context": "https://schema.org",
+          "@type": "Organization",
+          name: "Desi Era",
+          url: siteBase,
+          logo: `${siteBase}/favicon.png`,
+          email: "priyajain121106@gmail.com",
+          telephone: "+91-7062623864",
+          contactPoint: {
+            "@type": "ContactPoint",
+            telephone: "+91-7062623864",
+            email: "priyajain121106@gmail.com",
+            contactType: "customer service",
+            areaServed: "IN",
+          },
+        })
+      : null;
+
+  const homeWebsiteJsonLd =
+    !record?.json_ld && fallback.type === "home"
+      ? escapeJsonLd({
+          "@context": "https://schema.org",
+          "@type": "WebSite",
+          name: "Desi Era",
+          url: siteBase,
+          potentialAction: {
+            "@type": "SearchAction",
+            target: `${siteBase}/search?q={search_term_string}`,
+            "query-input": "required name=search_term_string",
+          },
+        })
+      : null;
+
+  let breadcrumbJsonLd: string | null = null;
+  if (fallback.type === "product" && tokens.productName) {
+    const items = [
+      { "@type": "ListItem", position: 1, name: "Home", item: `${siteBase}/` },
+      ...(tokens.collectionName && tokens.categorySlug
+        ? [
+            {
+              "@type": "ListItem",
+              position: 2,
+              name: tokens.collectionName,
+              item: `${siteBase}/${tokens.categorySlug}`,
+            },
+            {
+              "@type": "ListItem",
+              position: 3,
+              name: tokens.productName,
+              item: canonicalUrl,
+            },
+          ]
+        : [
+            {
+              "@type": "ListItem",
+              position: 2,
+              name: tokens.productName,
+              item: canonicalUrl,
+            },
+          ]),
+    ];
+    breadcrumbJsonLd = escapeJsonLd({
+      "@context": "https://schema.org",
+      "@type": "BreadcrumbList",
+      itemListElement: items,
+    });
+  } else if (path !== "/" && fallback.type !== "utility") {
+    const pageLabel = BREADCRUMB_LABELS[path] ?? title.split(/[|–—]/)[0]?.trim() ?? path;
+    breadcrumbJsonLd = escapeJsonLd({
+      "@context": "https://schema.org",
+      "@type": "BreadcrumbList",
+      itemListElement: [
+        { "@type": "ListItem", position: 1, name: "Home", item: `${siteBase}/` },
+        { "@type": "ListItem", position: 2, name: pageLabel, item: canonicalUrl },
+      ],
+    });
+  }
+
+  const primaryJsonLd = record?.json_ld
+    ? escapeJsonLd(record.json_ld)
+    : (defaultProductJsonLd ?? homeOrgJsonLd);
+
+  const jsonLdScripts = [
+    ...(primaryJsonLd ? [primaryJsonLd] : []),
+    ...(homeWebsiteJsonLd ? [homeWebsiteJsonLd] : []),
+    ...(breadcrumbJsonLd ? [breadcrumbJsonLd] : []),
+  ];
+
+  const jsonLd = primaryJsonLd;
+  if (jsonLd) sources["jsonLd"] = record?.json_ld ? LAYER_NAMES[0] : LAYER_NAMES[3];
 
   return {
     title,
@@ -157,6 +303,7 @@ export function resolveSeo(args: {
     index,
     follow,
     jsonLd,
+    jsonLdScripts,
     sources,
   };
 }

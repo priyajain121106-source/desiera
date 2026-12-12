@@ -1,12 +1,11 @@
 import { Link } from "@tanstack/react-router";
 import { cn } from "@/lib/utils";
-import desiEraMark from "@/assets/desi-era-mark.png.asset.json";
 import desiEraFullLogo from "@/assets/desi-era-header-logo.png";
 
 export function Monogram({ className }: { className?: string }) {
   return (
     <img
-      src={desiEraMark.url}
+      src="/favicon.png"
       alt=""
       width={512}
       height={512}

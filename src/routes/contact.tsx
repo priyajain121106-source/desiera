@@ -28,17 +28,37 @@ function ContactPage() {
 
       <div className="mt-12 grid gap-12 md:grid-cols-[1fr_1.3fr]">
         <div className="space-y-8 text-sm">
-          {[
-            { icon: Mail, t: "Email", d: "Add your support email address here." },
-            { icon: MessageCircle, t: "WhatsApp", d: "Add your support number here." },
-            { icon: Clock, t: "Hours", d: "Mon–Sat, 10am – 6pm IST." },
-          ].map(({ icon: Icon, t, d }) => (
-            <div key={t} className="border-t border-border pt-5">
-              <Icon className="size-4 text-accent" strokeWidth={1.4} />
-              <h2 className="mt-3 text-lg">{t}</h2>
-              <p className="mt-1 text-muted-foreground">{d}</p>
-            </div>
-          ))}
+          <div className="border-t border-border pt-5">
+            <Mail className="size-4 text-accent" strokeWidth={1.4} />
+            <h2 className="mt-3 text-lg">Email</h2>
+            <p className="mt-1 text-muted-foreground">
+              <a
+                href="mailto:priyajain121106@gmail.com"
+                className="transition-colors hover:text-foreground hover:underline"
+              >
+                priyajain121106@gmail.com
+              </a>
+            </p>
+          </div>
+          <div className="border-t border-border pt-5">
+            <MessageCircle className="size-4 text-accent" strokeWidth={1.4} />
+            <h2 className="mt-3 text-lg">WhatsApp &amp; Phone</h2>
+            <p className="mt-1 text-muted-foreground">
+              <a
+                href="https://wa.me/917062623864"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="transition-colors hover:text-foreground hover:underline"
+              >
+                +91 70626 23864
+              </a>
+            </p>
+          </div>
+          <div className="border-t border-border pt-5">
+            <Clock className="size-4 text-accent" strokeWidth={1.4} />
+            <h2 className="mt-3 text-lg">Hours</h2>
+            <p className="mt-1 text-muted-foreground">Mon–Sat, 10am – 6pm IST.</p>
+          </div>
         </div>
 
         <form

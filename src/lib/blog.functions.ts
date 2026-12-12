@@ -128,9 +128,13 @@ export const getBlogListing = createServerFn({ method: "GET" })
     const limit = Math.min(Math.max(Number.isInteger(data.limit) ? data.limit ?? 9 : 9, 1), 24);
     const offset = Math.max(Number.isInteger(data.offset) ? data.offset ?? 0 : 0, 0);
 
+    const selectColumns = data.category
+      ? LIST_COLUMNS.replace("blog_categories(name, slug)", "blog_categories!inner(name, slug)")
+      : LIST_COLUMNS;
+
     let query = supabase
       .from("blog_posts")
-      .select(LIST_COLUMNS, { count: "exact" })
+      .select(selectColumns, { count: "exact" })
       .eq("status", "published")
       .order("published_at", { ascending: false, nullsFirst: false })
       .range(offset, offset + limit - 1);
@@ -143,7 +147,7 @@ export const getBlogListing = createServerFn({ method: "GET" })
 
     const { data: posts, error, count } = await query;
     if (error) throw new Error(error.message);
-    return { posts: (posts ?? []) as BlogListingPost[], total: count ?? 0 };
+    return { posts: (posts ?? []) as unknown as BlogListingPost[], total: count ?? 0 };
   });
 
 export interface BlogPostResult {

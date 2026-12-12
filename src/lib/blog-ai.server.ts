@@ -81,7 +81,7 @@ export async function generateBlogDraftContent(input: {
     for await (const event of stream) {
       if (event.type === "response.output_text.delta") responseText += event.delta;
       if (event.type === "response.completed") completed = true;
-      if (event.type === "response.failed" || event.type === "response.incomplete") {
+      if (event.type === "response.incomplete") {
         throw new Error("The draft response was incomplete.");
       }
     }

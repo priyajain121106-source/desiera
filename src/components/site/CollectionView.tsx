@@ -165,7 +165,7 @@ export function CollectionView({
         <div className="mt-4">
           <Slider
             value={[maxPrice]}
-            min={1000}
+            min={500}
             max={MAX_PRICE}
             step={100}
             onValueChange={(v) => setMaxPrice(v[0] ?? MAX_PRICE)}
@@ -245,6 +245,7 @@ export function CollectionView({
         <aside className="hidden w-60 shrink-0 lg:block">{filterPanel}</aside>
 
         <div className="flex-1">
+          <h2 className="sr-only">{title} products</h2>
           {filtered.length === 0 ? (
             <div className="border border-dashed border-border px-6 py-20 text-center">
               <p className="font-display text-2xl">Nothing here yet</p>

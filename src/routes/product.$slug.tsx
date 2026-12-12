@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import {
   createFileRoute,
   Link,
@@ -49,7 +49,7 @@ export const Route = createFileRoute("/product/$slug")({
       } catch {
         to = null; // server unavailable (e.g. static prerender) — skip redirect lookup
       }
-      if (to) throw redirect({ href: to });
+      if (to && to.startsWith("/") && !to.startsWith("//")) throw redirect({ href: to });
       throw notFound();
     }
     let seo: SeoHeadData;
@@ -60,6 +60,10 @@ export const Route = createFileRoute("/product/$slug")({
           productName: product.name,
           collectionName: categoryBySlug(product.category)?.name ?? product.category,
           price: product.price,
+          inStock: product.inStock,
+          sku: product.id,
+          color: product.colorName,
+          categorySlug: product.category,
         },
       });
     } catch {
@@ -72,6 +76,10 @@ export const Route = createFileRoute("/product/$slug")({
           productName: product.name,
           collectionName: categoryBySlug(product.category)?.name ?? product.category,
           price: product.price,
+          inStock: product.inStock,
+          sku: product.id,
+          color: product.colorName,
+          categorySlug: product.category,
         },
       });
     }
@@ -122,6 +130,13 @@ function ProductPage() {
   const [pincode, setPincode] = useState("");
   const [pinChecked, setPinChecked] = useState(false);
 
+  useEffect(() => {
+    setSize(null);
+    setQty(1);
+    setActiveImage(0);
+    setPinChecked(false);
+  }, [product.id]);
+
   const category = categoryBySlug(product.category);
   const wished = isWishlisted(product.id);
   const discount = product.compareAtPrice
@@ -144,6 +159,7 @@ function ProductPage() {
   };
 
   const handleAdd = () => {
+    if (!product.inStock) return;
     if (!requireSize()) return;
     addToCart(product.id, size!, qty);
     toast.success(`${product.name} (${size}) added to bag`);
@@ -151,6 +167,7 @@ function ProductPage() {
   };
 
   const handleBuyNow = () => {
+    if (!product.inStock) return;
     if (!requireSize()) return;
     addToCart(product.id, size!, qty);
     navigate({ to: "/checkout" });
@@ -253,10 +270,11 @@ function ProductPage() {
                 <button
                   key={s}
                   type="button"
+                  disabled={!product.inStock}
                   aria-pressed={size === s}
                   onClick={() => setSize(s)}
                   className={cn(
-                    "min-w-12 border px-3 py-2.5 text-xs tracking-wide transition-colors",
+                    "min-w-12 border px-3 py-2.5 text-xs tracking-wide transition-colors disabled:cursor-not-allowed disabled:opacity-45",
                     size === s
                       ? "border-foreground bg-foreground text-primary-foreground"
                       : "border-border hover:border-foreground",

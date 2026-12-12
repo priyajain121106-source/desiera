@@ -2,7 +2,6 @@
 import { createServerFn } from "@tanstack/react-start";
 import { createClient } from "@supabase/supabase-js";
 import type { Database } from "@/integrations/supabase/types";
-import { registryEntry } from "./seo-registry";
 import { resolveSeo, type SeoHeadData, type SeoRecord, type SeoSiteSettings } from "./seo-resolve";
 
 type PublicClient = ReturnType<typeof createClient<Database>>;
@@ -34,7 +33,18 @@ function fallbackHead(path: string): SeoHeadData {
 
 /** Public: resolves one page's metadata. Never throws — falls back to the hardcoded registry. */
 export const getSeoForPath = createServerFn({ method: "GET" })
-  .inputValidator((input: { path: string; productName?: string; collectionName?: string; price?: number }) => input)
+  .inputValidator(
+    (input: {
+      path: string;
+      productName?: string;
+      collectionName?: string;
+      price?: number;
+      inStock?: boolean;
+      sku?: string;
+      color?: string;
+      categorySlug?: string;
+    }) => input,
+  )
   .handler(async ({ data }): Promise<SeoHeadData> => {
     try {
       const supabase = getPublicSupabase();
@@ -52,6 +62,10 @@ export const getSeoForPath = createServerFn({ method: "GET" })
           productName: data.productName,
           collectionName: data.collectionName,
           price: data.price,
+          inStock: data.inStock,
+          sku: data.sku,
+          color: data.color,
+          categorySlug: data.categorySlug,
         },
       });
     } catch (error) {
@@ -71,7 +85,8 @@ export const resolveRedirect = createServerFn({ method: "GET" })
         .select("to_path")
         .eq("from_path", data.from)
         .maybeSingle();
-      return { to: row?.to_path ?? null };
+      const to = row?.to_path?.trim() ?? null;
+      return { to: to && to.startsWith("/") && !to.startsWith("//") ? to : null };
     } catch {
       return { to: null };
     }

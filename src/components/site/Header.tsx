@@ -72,6 +72,13 @@ export function Header() {
                   All Products
                 </Link>
                 <Link
+                  to="/account"
+                  onClick={() => setMenuOpen(false)}
+                  className="border-b border-border py-4 font-display text-2xl"
+                >
+                  Account
+                </Link>
+                <Link
                   to="/about"
                   onClick={() => setMenuOpen(false)}
                   className="py-4 text-xs uppercase tracking-[0.16em] text-muted-foreground"
