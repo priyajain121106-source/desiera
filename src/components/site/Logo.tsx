@@ -7,8 +7,9 @@ export function Monogram({ className }: { className?: string }) {
     <img
       src="/favicon.png"
       alt=""
-      width={512}
-      height={512}
+      width={64}
+      height={64}
+      decoding="async"
       className={cn(
         "size-10 shrink-0 object-contain",
         className,
@@ -55,6 +56,7 @@ export function Logo({
           alt="Desi Era — Everyday Elegance, Effortlessly"
           width={237}
           height={91}
+          decoding="async"
           className={cn("shrink-0 object-contain", artworkSizes[size])}
         />
       ) : null}

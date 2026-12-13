@@ -205,8 +205,11 @@ function ProductPage() {
                 <img
                   src={img}
                   alt=""
+                  width={160}
+                  height={213}
                   className="aspect-3/4 w-full object-cover"
                   loading="lazy"
+                  decoding="async"
                 />
               </button>
             ))}
@@ -217,6 +220,8 @@ function ProductPage() {
               alt={`${product.name} — ${product.colorName}`}
               width={900}
               height={1200}
+              fetchPriority="high"
+              decoding="async"
               className="aspect-3/4 w-full object-cover"
             />
           </div>

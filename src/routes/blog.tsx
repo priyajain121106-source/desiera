@@ -33,7 +33,10 @@ function PostCard({ post }: { post: BlogListingPost }) {
           <img
             src={post.featured_image_url}
             alt={post.featured_image_alt ?? post.title}
+            width={800}
+            height={600}
             loading="lazy"
+            decoding="async"
             className="aspect-[4/3] w-full object-cover transition-transform duration-500 group-hover:scale-[1.03]"
           />
         ) : (

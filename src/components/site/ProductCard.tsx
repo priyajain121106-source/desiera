@@ -33,6 +33,8 @@ export function ProductCard({
             width={900}
             height={1200}
             loading={priority ? "eager" : "lazy"}
+            fetchPriority={priority ? "high" : undefined}
+            decoding="async"
             className="aspect-3/4 w-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.04]"
           />
           {product.images[1] ? (
@@ -40,7 +42,10 @@ export function ProductCard({
               src={product.images[1]}
               alt=""
               aria-hidden="true"
+              width={900}
+              height={1200}
               loading="lazy"
+              decoding="async"
               className="absolute inset-0 aspect-3/4 w-full object-cover opacity-0 transition-opacity duration-500 group-hover:opacity-100"
             />
           ) : null}

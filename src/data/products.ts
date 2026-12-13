@@ -349,7 +349,7 @@ export const products: Product[] = [
     images: [product2],
     inStock: false,
     description:
-      "A softly draped olive kurta cut for movement and quiet evenings.",
+      "A softly draped olive kurta cut for effortless movement, featuring rolled sleeve tabs, concealed side pockets, and breathable comfort for quiet evenings.",
     details: ["Relaxed drape", "Rolled sleeve tabs", "Concealed side pockets"],
     fabricAndCare: CARE,
     stylingNote: "Add a fine stole in a lighter tone.",

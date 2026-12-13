@@ -217,7 +217,11 @@ function BlogPostPage() {
         <img
           src={post.featured_image_url}
           alt={post.featured_image_alt ?? post.title}
-          className="mt-8 w-full rounded-lg object-cover"
+          width={1344}
+          height={756}
+          fetchPriority="high"
+          decoding="async"
+          className="mt-8 h-auto w-full rounded-lg object-cover"
         />
       ) : null}
 
@@ -254,7 +258,15 @@ function BlogPostPage() {
                 className="group block overflow-hidden rounded-lg border transition-shadow hover:shadow-md"
               >
                 {rel.featured_image_url ? (
-                  <img src={rel.featured_image_url} alt={rel.featured_image_alt ?? rel.title} loading="lazy" className="aspect-[4/3] w-full object-cover transition-transform duration-500 group-hover:scale-[1.03]" />
+                  <img
+                    src={rel.featured_image_url}
+                    alt={rel.featured_image_alt ?? rel.title}
+                    width={800}
+                    height={600}
+                    loading="lazy"
+                    decoding="async"
+                    className="aspect-[4/3] w-full object-cover transition-transform duration-500 group-hover:scale-[1.03]"
+                  />
                 ) : null}
                 <div className="p-4">
                   <p className="font-display text-base leading-snug">{rel.title}</p>

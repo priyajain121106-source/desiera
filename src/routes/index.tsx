@@ -13,8 +13,20 @@ import { INSTAGRAM_URL, Newsletter } from "@/components/site/Footer";
 import bannerStyling from "@/assets/banner-styling.jpg";
 import { seoRoute } from "@/lib/seo-route";
 
+const homeSeo = seoRoute("/");
+
 export const Route = createFileRoute("/")({
-  ...seoRoute("/"),
+  loader: homeSeo.loader,
+  head: (ctx) => {
+    const base = homeSeo.head(ctx);
+    return {
+      ...base,
+      links: [
+        ...base.links,
+        { rel: "preload", as: "image", href: heroImage, fetchPriority: "high" },
+      ],
+    };
+  },
   component: Home,
 });
 
@@ -110,9 +122,10 @@ function Home() {
                 <img
                   src={c.image}
                   alt={`${c.name} collection`}
-                  width={900}
+                  width={912}
                   height={1200}
                   loading="lazy"
+                  decoding="async"
                   className="aspect-3/4 w-full object-cover transition-transform duration-700 group-hover:scale-105"
                 />
                 <span className="pointer-events-none absolute bottom-4 left-1/2 -translate-x-1/2 whitespace-nowrap rounded-full bg-background/85 px-5 py-2.5 text-[0.625rem] uppercase tracking-[0.14em] text-foreground shadow-sm backdrop-blur-sm">
@@ -145,6 +158,7 @@ function Home() {
             width={1200}
             height={1504}
             loading="lazy"
+            decoding="async"
             className="aspect-4/5 w-full object-cover"
           />
           <div className="max-w-md">
@@ -220,6 +234,7 @@ function Home() {
           width={1920}
           height={912}
           loading="lazy"
+          decoding="async"
           className="h-[46vh] w-full object-cover object-[78%_center] md:h-[60vh] md:object-[72%_center]"
         />
         <div className="absolute inset-0 flex items-center bg-linear-to-r from-background via-background/70 to-transparent md:from-background/95 md:via-background/45">
@@ -282,6 +297,7 @@ function Home() {
                 width={600}
                 height={600}
                 loading="lazy"
+                decoding="async"
                 className="aspect-square w-full object-cover transition-transform duration-700 group-hover:scale-105"
               />
             </a>

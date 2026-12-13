@@ -8,11 +8,6 @@ import {
 } from "@/components/ui/accordion";
 import { seoRoute } from "@/lib/seo-route";
 
-export const Route = createFileRoute("/faq")({
-  ...seoRoute("/faq"),
-  component: FaqPage,
-});
-
 const faqs = [
   {
     q: "What sizes do you offer?",
@@ -43,6 +38,35 @@ const faqs = [
     a: "A tracking link is sent by email and SMS once your order ships.",
   },
 ];
+
+const faqSeo = seoRoute("/faq");
+const faqPageJsonLd = JSON.stringify({
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  mainEntity: faqs.map((f) => ({
+    "@type": "Question",
+    name: f.q,
+    acceptedAnswer: {
+      "@type": "Answer",
+      text: f.a,
+    },
+  })),
+}).replace(/</g, "\\u003c");
+
+export const Route = createFileRoute("/faq")({
+  loader: faqSeo.loader,
+  head: (ctx) => {
+    const base = faqSeo.head(ctx);
+    return {
+      ...base,
+      scripts: [
+        ...(base.scripts ?? []),
+        { type: "application/ld+json", children: faqPageJsonLd },
+      ],
+    };
+  },
+  component: FaqPage,
+});
 
 function FaqPage() {
   return (

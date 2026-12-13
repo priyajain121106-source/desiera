@@ -28,7 +28,10 @@ function AboutPage() {
         <img
           src={editorialImage}
           alt="Desi Era kurta set photographed in natural light"
-          loading="lazy"
+          width={1200}
+          height={1504}
+          fetchPriority="high"
+          decoding="async"
           className="h-[46vh] w-full object-cover lg:h-full"
         />
       </section>

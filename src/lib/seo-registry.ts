@@ -58,7 +58,7 @@ const STATIC_ENTRIES: SeoRegistryEntry[] = [
   {
     path: "/kurtas",
     type: "collection",
-    title: "Women's Kurtas — Desi Era",
+    title: "Women's Kurtas Online – Everyday & Festive | Desi Era",
     description:
       "Shop women's Kurtas at Desi Era for everyday wear. Free shipping across India, Cash on Delivery available.",
   },
@@ -79,7 +79,7 @@ const STATIC_ENTRIES: SeoRegistryEntry[] = [
   {
     path: "/sale",
     type: "collection",
-    title: "Sale — Desi Era",
+    title: "Women's Ethnic Wear Sale – Kurtis & Sets | Desi Era",
     description: "Reduced kurtis, kurtas and sets from Desi Era. Limited pieces, limited sizes.",
   },
   {
@@ -134,7 +134,8 @@ const STATIC_ENTRIES: SeoRegistryEntry[] = [
     path: "/privacy",
     type: "content",
     title: "Privacy Policy — Desi Era",
-    description: "How Desi Era collects, uses and protects your personal information.",
+    description:
+      "Read the Desi Era Privacy Policy to learn how we collect, use, share, and protect your personal data and order information.",
   },
   {
     path: "/terms",
@@ -175,7 +176,8 @@ const STATIC_ENTRIES: SeoRegistryEntry[] = [
     path: "/wishlist",
     type: "utility",
     title: "Wishlist — Desi Era",
-    description: "Your saved Desi Era pieces, kept in one place.",
+    description:
+      "View your saved Desi Era kurtis, kurtas, kurta sets, and co-ord sets in one place and add your size to bag anytime.",
   },
 ];
 

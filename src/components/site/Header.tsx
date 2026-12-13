@@ -3,7 +3,14 @@ import { Link, useNavigate } from "@tanstack/react-router";
 import { Heart, Instagram, Menu, Search, ShoppingBag, User, X } from "lucide-react";
 import { Logo } from "./Logo";
 import { INSTAGRAM_URL, WHATSAPP_URL, WhatsAppIcon } from "./Footer";
-import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
+import {
+  Sheet,
+  SheetContent,
+  SheetDescription,
+  SheetHeader,
+  SheetTitle,
+  SheetTrigger,
+} from "@/components/ui/sheet";
 import { Input } from "@/components/ui/input";
 import { useStore } from "@/lib/store";
 
@@ -51,10 +58,14 @@ export function Header() {
               <Menu className="size-5" strokeWidth={1.4} />
             </SheetTrigger>
             <SheetContent side="left" className="w-[86vw] max-w-xs p-0">
+              <SheetHeader className="sr-only">
+                <SheetTitle>Navigation menu</SheetTitle>
+                <SheetDescription>Browse Desi Era collections and account links</SheetDescription>
+              </SheetHeader>
               <div className="border-b border-border px-6 py-5">
                 <Logo size="sm" fullArtwork />
               </div>
-              <nav className="flex flex-col px-6 pt-4">
+              <nav aria-label="Mobile" className="flex flex-col px-6 pt-4">
                 {navLinks.map((l) => (
                   <Link
                     key={l.to}

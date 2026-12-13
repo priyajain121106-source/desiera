@@ -1,5 +1,7 @@
+import { useState } from "react";
 import { Link } from "@tanstack/react-router";
 import { Instagram } from "lucide-react";
+import { toast } from "sonner";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Logo } from "./Logo";
@@ -45,6 +47,9 @@ const helpLinks = [
 ];
 
 export function Newsletter() {
+  const [email, setEmail] = useState("");
+  const [subscribed, setSubscribed] = useState(false);
+
   return (
     <section className="bg-secondary">
       <div className="mx-auto max-w-2xl px-4 py-20 text-center md:py-24">
@@ -57,17 +62,27 @@ export function Newsletter() {
         </p>
         <form
           className="mx-auto mt-8 flex max-w-md flex-col gap-3 sm:flex-row"
-          onSubmit={(e) => e.preventDefault()}
+          onSubmit={(e) => {
+            e.preventDefault();
+            if (!email.trim()) return;
+            setSubscribed(true);
+            setEmail("");
+            toast.success("You're on the list", {
+              description: "We'll send occasional notes on new arrivals and styling.",
+            });
+          }}
         >
           <Input
             type="email"
             required
+            value={email}
+            onChange={(e) => setEmail(e.target.value)}
             placeholder="Email address"
             aria-label="Email address"
             className="h-12 bg-background"
           />
           <Button type="submit" size="lg" className="h-12 shrink-0">
-            Sign up
+            {subscribed ? "Subscribed" : "Sign up"}
           </Button>
         </form>
       </div>

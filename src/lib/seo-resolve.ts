@@ -152,10 +152,18 @@ export function resolveSeo(args: {
   const ogDescription = ogDescriptionChain?.value ?? description;
   if (ogDescriptionChain) sources["ogDescription"] = LAYER_NAMES[ogDescriptionChain.source];
 
+  const siteBase = (site?.site_url || "https://desiera.shop").replace(/\/+$/, "");
+
+  const resolvedFallbackImage = fallback.imageUrl?.startsWith("https://")
+    ? fallback.imageUrl
+    : fallback.imageUrl?.startsWith("/assets/")
+      ? `${siteBase}${fallback.imageUrl}`
+      : null;
+
   const ogImageChain = firstFromChain([
     record?.og_image_url,
+    resolvedFallbackImage,
     site?.default_og_image_url,
-    fallback.imageUrl?.startsWith("https://") ? fallback.imageUrl : null,
     "https://desiera.shop/og-desi-era.jpg",
   ]);
   const ogImageUrl = ogImageChain?.value ?? "https://desiera.shop/og-desi-era.jpg";
@@ -171,7 +179,6 @@ export function resolveSeo(args: {
 
   const index = record ? record.robots_index : fallback.type !== "utility";
   const follow = record ? record.robots_follow : true;
-  const siteBase = (site?.site_url || "https://desiera.shop").replace(/\/+$/, "");
 
   const defaultProductJsonLd =
     !record?.json_ld && fallback.type === "product" && tokens.productName && tokens.price != null
