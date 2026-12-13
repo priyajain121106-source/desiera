@@ -11,6 +11,7 @@ import { fetchRedirectTarget } from "@/lib/seo-client";
 import { seoHead, type SeoHeadData } from "@/lib/seo-route";
 import { resolveSeo } from "@/lib/seo-resolve";
 import {
+  CheckCircle2,
   Heart,
   Minus,
   Plus,
@@ -36,6 +37,9 @@ import {
   productBySlug,
   products,
 } from "@/data/products";
+import { getProductRatingSummary, type ProductReview } from "@/data/reviews";
+import { Textarea } from "@/components/ui/textarea";
+import { Label } from "@/components/ui/label";
 import { useStore } from "@/lib/store";
 import { cn } from "@/lib/utils";
 
@@ -133,13 +137,37 @@ function ProductPage() {
   const [activeImage, setActiveImage] = useState(0);
   const [pincode, setPincode] = useState("");
   const [pinChecked, setPinChecked] = useState(false);
+  const [customReviews, setCustomReviews] = useState<ProductReview[]>([]);
+  const [reviewFormOpen, setReviewFormOpen] = useState(false);
+  const [revName, setRevName] = useState("");
+  const [revCity, setRevCity] = useState("");
+  const [revSize, setRevSize] = useState(product.sizes[1] ?? product.sizes[0] ?? "M");
+  const [revRating, setRevRating] = useState<1 | 2 | 3 | 4 | 5>(5);
+  const [revTitle, setRevTitle] = useState("");
+  const [revBody, setRevBody] = useState("");
 
   useEffect(() => {
     setSize(null);
     setQty(1);
     setActiveImage(0);
     setPinChecked(false);
-  }, [product.id]);
+    setReviewFormOpen(false);
+    setRevSize(product.sizes[1] ?? product.sizes[0] ?? "M");
+    try {
+      const saved = localStorage.getItem(`desiera_reviews_${product.slug}`);
+      setCustomReviews(saved ? (JSON.parse(saved) as ProductReview[]) : []);
+    } catch {
+      setCustomReviews([]);
+    }
+  }, [product.id, product.slug, product.sizes]);
+
+  const baseSummary = getProductRatingSummary(product.slug);
+  const allReviews = [...customReviews, ...baseSummary.reviews];
+  const reviewCount = allReviews.length;
+  const averageRating =
+    reviewCount > 0
+      ? Math.round((allReviews.reduce((acc, r) => acc + r.rating, 0) / reviewCount) * 10) / 10
+      : 0;
 
   const category = categoryBySlug(product.category);
   const wished = isWishlisted(product.id);
@@ -233,14 +261,29 @@ function ProductPage() {
           <h1 className="mt-3 text-3xl md:text-4xl">{product.name}</h1>
           <p className="mt-1 text-sm text-muted-foreground">{product.colorName}</p>
 
-          <div className="mt-4 flex items-center gap-2 text-muted-foreground">
-            <span className="flex" aria-hidden="true">
+          <a
+            href="#customer-reviews"
+            className="mt-4 inline-flex items-center gap-2 text-muted-foreground transition-colors hover:text-foreground"
+          >
+            <span className="flex items-center gap-0.5" aria-label={`Rated ${averageRating} out of 5`}>
               {Array.from({ length: 5 }).map((_, i) => (
-                <Star key={i} className="size-3.5" strokeWidth={1.3} />
+                <Star
+                  key={i}
+                  className={cn(
+                    "size-3.5",
+                    i < Math.round(averageRating)
+                      ? "fill-accent text-accent"
+                      : "text-muted-foreground/50",
+                  )}
+                  strokeWidth={1.3}
+                />
               ))}
             </span>
-            <span className="text-xs">Reviews coming soon</span>
-          </div>
+            <span className="text-xs text-foreground">{averageRating.toFixed(1)}</span>
+            <span className="text-xs underline underline-offset-4">
+              ({reviewCount} {reviewCount === 1 ? "review" : "reviews"})
+            </span>
+          </a>
 
           <div className="mt-6 flex flex-wrap items-baseline gap-3">
             <span className="text-2xl">{formatINR(product.price)}</span>
@@ -466,6 +509,218 @@ function ProductPage() {
           </Accordion>
         </div>
       </div>
+
+      {/* Customer reviews */}
+      <section id="customer-reviews" className="mt-20 border-t border-border pt-14">
+        <div className="flex flex-col gap-6 md:flex-row md:items-end md:justify-between">
+          <div>
+            <p className="eyebrow">Customer reviews</p>
+            <h2 className="mt-2 text-2xl md:text-3xl">How it wears in real life</h2>
+            <div className="mt-3 flex items-center gap-3">
+              <div className="flex items-center gap-0.5" aria-hidden="true">
+                {Array.from({ length: 5 }).map((_, i) => (
+                  <Star
+                    key={i}
+                    className={cn(
+                      "size-4",
+                      i < Math.round(averageRating)
+                        ? "fill-accent text-accent"
+                        : "text-muted-foreground/40",
+                    )}
+                    strokeWidth={1.3}
+                  />
+                ))}
+              </div>
+              <p className="text-sm text-foreground">
+                <strong>{averageRating.toFixed(1)}</strong> out of 5 · Based on {reviewCount} verified{" "}
+                {reviewCount === 1 ? "review" : "reviews"}
+              </p>
+            </div>
+          </div>
+          <Button
+            type="button"
+            variant="outline"
+            onClick={() => setReviewFormOpen((v) => !v)}
+            className="self-start md:self-auto"
+          >
+            {reviewFormOpen ? "Cancel" : "Write a review"}
+          </Button>
+        </div>
+
+        {reviewFormOpen ? (
+          <form
+            className="mt-8 grid gap-4 border border-border bg-secondary/50 p-6 md:grid-cols-2"
+            onSubmit={(e) => {
+              e.preventDefault();
+              if (!revName.trim() || !revTitle.trim() || !revBody.trim()) return;
+              const entry: ProductReview = {
+                id: `rev-user-${Date.now()}`,
+                author: revName.trim(),
+                city: revCity.trim() || "India",
+                rating: revRating,
+                title: revTitle.trim(),
+                body: revBody.trim(),
+                sizePurchased: revSize,
+                date: new Date().toISOString().slice(0, 10),
+                verified: false,
+              };
+              const next = [entry, ...customReviews];
+              setCustomReviews(next);
+              try {
+                localStorage.setItem(`desiera_reviews_${product.slug}`, JSON.stringify(next));
+              } catch {
+                // ignore storage quota errors
+              }
+              setRevName("");
+              setRevCity("");
+              setRevTitle("");
+              setRevBody("");
+              setReviewFormOpen(false);
+              toast.success("Thank you for your review");
+            }}
+          >
+            <div>
+              <Label htmlFor="rev-name" className="text-xs uppercase tracking-[0.14em]">
+                Your name
+              </Label>
+              <Input
+                id="rev-name"
+                required
+                value={revName}
+                onChange={(e) => setRevName(e.target.value)}
+                placeholder="e.g. Ananya R."
+                className="mt-2 h-10 bg-background"
+              />
+            </div>
+            <div>
+              <Label htmlFor="rev-city" className="text-xs uppercase tracking-[0.14em]">
+                City (optional)
+              </Label>
+              <Input
+                id="rev-city"
+                value={revCity}
+                onChange={(e) => setRevCity(e.target.value)}
+                placeholder="e.g. Jaipur"
+                className="mt-2 h-10 bg-background"
+              />
+            </div>
+            <div>
+              <Label htmlFor="rev-size" className="text-xs uppercase tracking-[0.14em]">
+                Size purchased
+              </Label>
+              <select
+                id="rev-size"
+                value={revSize}
+                onChange={(e) => setRevSize(e.target.value)}
+                className="mt-2 h-10 w-full border border-input bg-background px-3 text-sm"
+              >
+                {product.sizes.map((s) => (
+                  <option key={s} value={s}>
+                    {s}
+                  </option>
+                ))}
+              </select>
+            </div>
+            <div>
+              <span className="text-xs uppercase tracking-[0.14em] font-medium">Rating</span>
+              <div className="mt-2 flex h-10 items-center gap-1.5">
+                {[1, 2, 3, 4, 5].map((n) => (
+                  <button
+                    key={n}
+                    type="button"
+                    aria-label={`${n} stars`}
+                    onClick={() => setRevRating(n as 1 | 2 | 3 | 4 | 5)}
+                    className="p-1"
+                  >
+                    <Star
+                      className={cn(
+                        "size-5 transition-colors",
+                        n <= revRating ? "fill-accent text-accent" : "text-muted-foreground/40",
+                      )}
+                      strokeWidth={1.3}
+                    />
+                  </button>
+                ))}
+              </div>
+            </div>
+            <div className="md:col-span-2">
+              <Label htmlFor="rev-title" className="text-xs uppercase tracking-[0.14em]">
+                Review headline
+              </Label>
+              <Input
+                id="rev-title"
+                required
+                value={revTitle}
+                onChange={(e) => setRevTitle(e.target.value)}
+                placeholder="How was the fit and fabric?"
+                className="mt-2 h-10 bg-background"
+              />
+            </div>
+            <div className="md:col-span-2">
+              <Label htmlFor="rev-body" className="text-xs uppercase tracking-[0.14em]">
+                Your review
+              </Label>
+              <Textarea
+                id="rev-body"
+                required
+                rows={3}
+                value={revBody}
+                onChange={(e) => setRevBody(e.target.value)}
+                placeholder="Share how it fits, feels, and pairs…"
+                className="mt-2 bg-background"
+              />
+            </div>
+            <div className="md:col-span-2">
+              <Button type="submit">Submit review</Button>
+            </div>
+          </form>
+        ) : null}
+
+        <div className="mt-8 grid gap-6 md:grid-cols-2">
+          {allReviews.map((review) => (
+            <article key={review.id} className="flex flex-col justify-between border border-border p-6">
+              <div>
+                <div className="flex items-center justify-between gap-2">
+                  <div
+                    className="flex items-center gap-0.5"
+                    aria-label={`Rated ${review.rating} out of 5`}
+                  >
+                    {Array.from({ length: 5 }).map((_, i) => (
+                      <Star
+                        key={i}
+                        className={cn(
+                          "size-3.5",
+                          i < review.rating ? "fill-accent text-accent" : "text-muted-foreground/40",
+                        )}
+                        strokeWidth={1.3}
+                      />
+                    ))}
+                  </div>
+                  <span className="text-xs text-muted-foreground">
+                    {new Date(review.date).toLocaleDateString("en-IN", {
+                      day: "numeric",
+                      month: "short",
+                      year: "numeric",
+                    })}
+                  </span>
+                </div>
+                <h3 className="mt-3 font-display text-lg text-foreground">{review.title}</h3>
+                <p className="mt-2 text-sm leading-relaxed text-muted-foreground">{review.body}</p>
+              </div>
+              <div className="mt-5 flex flex-wrap items-center gap-x-3 gap-y-1 border-t border-border/70 pt-3 text-xs text-muted-foreground">
+                <span className="font-medium text-foreground">{review.author}</span>
+                <span>{review.city}</span>
+                <span>· Size {review.sizePurchased}</span>
+                {review.verified ? (
+                  <span className="inline-flex items-center gap-1 text-primary">
+                    <CheckCircle2 className="size-3" aria-hidden="true" /> Verified Buyer
+                  </span>
+                ) : null}
+              </div>
+            </article>
+          ))}
+        </div>
+      </section>
 
       {related.length ? (
         <section className="mt-24">

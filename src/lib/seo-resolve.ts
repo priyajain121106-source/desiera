@@ -4,6 +4,7 @@
  * Client-safe: shared by the storefront server function and the admin UI.
  */
 import { registryEntry, type SeoRegistryEntry } from "./seo-registry";
+import { getProductRatingSummary } from "@/data/reviews";
 
 export interface SeoTokenContext {
   productName?: string | undefined;
@@ -180,6 +181,10 @@ export function resolveSeo(args: {
   const index = record ? record.robots_index : fallback.type !== "utility";
   const follow = record ? record.robots_follow : true;
 
+  const productSlug = path.startsWith("/product/") ? path.slice("/product/".length) : "";
+  const ratingSummary =
+    fallback.type === "product" && productSlug ? getProductRatingSummary(productSlug) : null;
+
   const defaultProductJsonLd =
     !record?.json_ld && fallback.type === "product" && tokens.productName && tokens.price != null
       ? escapeJsonLd({
@@ -203,6 +208,30 @@ export function resolveSeo(args: {
                 ? "https://schema.org/OutOfStock"
                 : "https://schema.org/InStock",
           },
+          ...(ratingSummary && ratingSummary.count > 0
+            ? {
+                aggregateRating: {
+                  "@type": "AggregateRating",
+                  ratingValue: ratingSummary.average,
+                  reviewCount: ratingSummary.count,
+                  bestRating: 5,
+                  worstRating: 1,
+                },
+                review: ratingSummary.reviews.map((r) => ({
+                  "@type": "Review",
+                  author: { "@type": "Person", name: r.author },
+                  datePublished: r.date,
+                  name: r.title,
+                  reviewBody: r.body,
+                  reviewRating: {
+                    "@type": "Rating",
+                    ratingValue: r.rating,
+                    bestRating: 5,
+                    worstRating: 1,
+                  },
+                })),
+              }
+            : {}),
         })
       : null;
 

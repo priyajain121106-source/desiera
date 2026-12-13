@@ -1,6 +1,7 @@
 import { Link } from "@tanstack/react-router";
-import { Heart } from "lucide-react";
+import { Heart, Star } from "lucide-react";
 import { formatINR, type Product } from "@/data/products";
+import { getProductRatingSummary } from "@/data/reviews";
 import { useStore } from "@/lib/store";
 import { cn } from "@/lib/utils";
 
@@ -13,6 +14,7 @@ export function ProductCard({
 }) {
   const { toggleWishlist, isWishlisted } = useStore();
   const wished = isWishlisted(product.id);
+  const { average, count } = getProductRatingSummary(product.slug);
   const discount = product.compareAtPrice
     ? Math.round(
         ((product.compareAtPrice - product.price) / product.compareAtPrice) * 100,
@@ -94,14 +96,26 @@ export function ProductCard({
         <p className="mt-0.5 text-xs tracking-wide text-muted-foreground">
           {product.colorName}
         </p>
-        <p className="mt-2 flex items-baseline gap-2 text-sm">
-          <span className="text-foreground">{formatINR(product.price)}</span>
-          {product.compareAtPrice ? (
-            <span className="text-xs text-muted-foreground line-through">
-              {formatINR(product.compareAtPrice)}
+        <div className="mt-2 flex items-center justify-between gap-2">
+          <p className="flex items-baseline gap-2 text-sm">
+            <span className="text-foreground">{formatINR(product.price)}</span>
+            {product.compareAtPrice ? (
+              <span className="text-xs text-muted-foreground line-through">
+                {formatINR(product.compareAtPrice)}
+              </span>
+            ) : null}
+          </p>
+          {count > 0 ? (
+            <span
+              className="inline-flex items-center gap-1 text-[0.6875rem] text-muted-foreground"
+              aria-label={`Rated ${average} out of 5 from ${count} reviews`}
+            >
+              <Star className="size-3 fill-accent text-accent" aria-hidden="true" />
+              <span>{average.toFixed(1)}</span>
+              <span>({count})</span>
             </span>
           ) : null}
-        </p>
+        </div>
       </div>
     </article>
   );
