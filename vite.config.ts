@@ -30,6 +30,7 @@ const staticPaths = [
   "/terms",
   "/blog",
   "/blog/how-to-style-co-ord-sets-8-easy-outfit-ideas-desi-era",
+  "/blog/how-to-choose-the-right-kurti-size-online",
 ];
 
 const productSlugs = [
